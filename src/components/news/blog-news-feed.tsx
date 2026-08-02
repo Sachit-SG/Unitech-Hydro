@@ -5,9 +5,10 @@ import { Suspense } from "react";
 import { cn } from "@/lib/cn";
 import type { PublicBlogArticle } from "@/lib/blog-public";
 import { NewsArticleGrid } from "@/components/news/news-article-grid";
+import { NoticesGallery } from "@/components/news/notices-gallery";
 import { Reveal } from "@/components/ui/reveal";
 
-type View = "blog" | "news";
+type View = "blog" | "news" | "notices";
 
 type BlogNewsFeedProps = {
   blogArticles: PublicBlogArticle[];
@@ -17,21 +18,27 @@ type BlogNewsFeedProps = {
 const tabs: { id: View; label: string }[] = [
   { id: "blog", label: "Blog" },
   { id: "news", label: "News" },
+  { id: "notices", label: "Notices" },
 ];
+
+function viewFromParam(raw: string | null): View {
+  if (raw === "news" || raw === "notices") return raw;
+  return "blog";
+}
 
 function BlogNewsFeedInner({ blogArticles, newsArticles }: BlogNewsFeedProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const view: View = searchParams.get("view") === "news" ? "news" : "blog";
+  const view = viewFromParam(searchParams.get("view"));
 
-  const articles = view === "blog" ? blogArticles : newsArticles;
+  const articles = view === "news" ? newsArticles : blogArticles;
   const emptyMessage =
     view === "blog" ?
       "No blog posts yet. Write and publish articles in Admin → Blog."
     : "No news links yet. Add external news in Admin → News.";
 
   function setView(next: View) {
-    router.replace(next === "news" ? "/blog?view=news" : "/blog", { scroll: false });
+    router.replace(next === "blog" ? "/blog" : `/blog?view=${next}`, { scroll: false });
   }
 
   return (
@@ -56,7 +63,9 @@ function BlogNewsFeedInner({ blogArticles, newsArticles }: BlogNewsFeedProps) {
       </Reveal>
 
       <div className="mt-10">
-        <NewsArticleGrid articles={articles} emptyMessage={emptyMessage} />
+        {view === "notices" ?
+          <NoticesGallery />
+        : <NewsArticleGrid articles={articles} emptyMessage={emptyMessage} />}
       </div>
     </section>
   );

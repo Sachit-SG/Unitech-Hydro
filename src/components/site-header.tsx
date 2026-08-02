@@ -102,7 +102,7 @@ function AboutDropdown({
           aria-controls={menuId}
           aria-label={`${label} menu`}
           onClick={() => setOpen((value) => !value)}
-          className="inline-flex h-9 w-8 items-center justify-center rounded-[4px] hover:bg-slate-50"
+          className="inline-flex h-9 w-5 items-center justify-center rounded-[4px] hover:bg-slate-50"
         >
           <ChevronDown
             className={cn(
@@ -186,7 +186,7 @@ export function SiteHeader() {
                 <Link
                   key={href}
                   href={href}
-                  className="ml-1 inline-flex min-h-10 items-center rounded-md bg-[#0A3A63] px-5 text-[13px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0A3A63]/90"
+                  className="inline-flex min-h-10 items-center rounded-md bg-[#0A3A63] px-5 text-[13px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0A3A63]/90"
                 >
                   {label}
                 </Link>

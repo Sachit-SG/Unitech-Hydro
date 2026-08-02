@@ -194,6 +194,30 @@
         "x-next-revalidate-tag-token"
       ]
     },
+    "/gallery/events": {
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/gallery/[id]",
+      "dataRoute": "/gallery/events.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
     "/gallery/intake-headworks": {
       "experimentalBypassFor": [
         {
@@ -257,30 +281,6 @@
       "initialRevalidateSeconds": false,
       "srcRoute": "/gallery/[id]",
       "dataRoute": "/gallery/powerhouse-mechanical.rsc",
-      "allowHeader": [
-        "host",
-        "x-matched-path",
-        "x-prerender-revalidate",
-        "x-prerender-revalidate-if-generated",
-        "x-next-revalidated-tags",
-        "x-next-revalidate-tag-token"
-      ]
-    },
-    "/gallery/transmission-corridor": {
-      "experimentalBypassFor": [
-        {
-          "type": "header",
-          "key": "next-action"
-        },
-        {
-          "type": "header",
-          "key": "content-type",
-          "value": "multipart/form-data;.*"
-        }
-      ],
-      "initialRevalidateSeconds": false,
-      "srcRoute": "/gallery/[id]",
-      "dataRoute": "/gallery/transmission-corridor.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -554,8 +554,8 @@
   },
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "a73964d2c9c92547169cf48f9b723c69",
-    "previewModeSigningKey": "a82fd60fde9c50d5c20b3305df0984ad76fd2177e369cbfd81a4dce3065f5f0c",
-    "previewModeEncryptionKey": "f00bbae1ce084155416b4f7e52687dc93ea81b545fb1b238c673cb0359928011"
+    "previewModeId": "6a284b20b304827f8f04cf63ca18a513",
+    "previewModeSigningKey": "2deb2121ae84f3317e4bd1bf6f319e85409b51cb0f1618b538ae8ac9297b0ae4",
+    "previewModeEncryptionKey": "c84ed09d0920b263bdf1c80f99f476f31ea431fa8c36fafc60133e96bfeb44b5"
   }
 }

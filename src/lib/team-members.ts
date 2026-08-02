@@ -11,12 +11,11 @@ export const TEAM_PORTRAITS: Partial<Record<string, string>> = {
   "Rabindra Mahaseth": "/images/team/rabindra-mahaseth.jpeg",
   "Shrina Ghimire": "/images/team/shrina-ghimire.jpeg",
   "Pramod Kumar Shah": "/images/team/pramod-kumar-shah.jpeg",
+  "Anand Kumar Basnet": "/images/team/anand-kumar-basnet.jpeg",
 };
 
 /** Directors without official photos — no stock placeholder on public site */
-export const TEAM_NO_STOCK_PLACEHOLDER = new Set([
-  "Anand Kumar Basnet",
-]);
+export const TEAM_NO_STOCK_PLACEHOLDER = new Set<string>([]);
 
 function withPortrait(member: { name: string; title: string }): LeadershipMember {
   const photoSrc = TEAM_PORTRAITS[member.name];

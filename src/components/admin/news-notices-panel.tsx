@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
@@ -61,6 +61,7 @@ export function NewsNoticesPanel({ mode }: NewsNoticesPanelProps) {
   const [form, setForm] = useState<NewsFormState>(() => emptyForm(mode));
   const [saving, setSaving] = useState(false);
   const [coverUploading, setCoverUploading] = useState(false);
+  const coverFileInputRef = useRef<HTMLInputElement>(null);
 
   const filteredPosts = useMemo(
     () => posts.filter((post) => post.category === category),
@@ -367,8 +368,29 @@ export function NewsNoticesPanel({ mode }: NewsNoticesPanelProps) {
             : null}
 
             <div className="space-y-1.5">
-              <p className="text-sm font-medium text-brand-slate">
-                Cover {isBlog ? "" : "(optional)"}
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-medium text-brand-slate">
+                  Cover {isBlog ? "" : "(optional)"}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => coverFileInputRef.current?.click()}
+                  disabled={coverUploading}
+                  className="rounded-[4px] border border-brand-cyan bg-brand-cyan/10 px-3 py-1.5 text-xs font-semibold text-brand-blue hover:bg-brand-cyan/20 disabled:opacity-50"
+                >
+                  {coverUploading ? "Uploading…" : "Upload from your device"}
+                </button>
+                <input
+                  ref={coverFileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={coverUploading}
+                  className="sr-only"
+                  onChange={(e) => void handleCoverFile(e.target.files?.[0] ?? null)}
+                />
+              </div>
+              <p className="text-xs text-steel">
+                Upload your own photo above, or pick one of the site&apos;s gallery presets below.
               </p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {BLOG_COVER_PRESETS.map((preset) => {
@@ -396,13 +418,6 @@ export function NewsNoticesPanel({ mode }: NewsNoticesPanelProps) {
                   );
                 })}
               </div>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={coverUploading}
-                className="block w-full text-sm text-steel"
-                onChange={(e) => void handleCoverFile(e.target.files?.[0] ?? null)}
-              />
               {form.coverUrl ?
                 <div className="relative h-28 overflow-hidden rounded-[4px] border border-cloud">
                   {form.coverUrl.startsWith("data:") ?

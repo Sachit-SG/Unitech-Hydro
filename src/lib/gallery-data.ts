@@ -115,6 +115,12 @@ export const galleryDetailImages: Record<string, GalleryDetailImage[]> = {
     { src: "/gallery/em-1.jpeg", alt: "Powerhouse building exterior with switchgear", category: "Technical", w: 1152, h: 864 },
     { src: "/gallery/em-5.jpeg", alt: "Turbine-generator installation in progress", category: "Technical", w: 960, h: 1280 },
     { src: "/gallery/em-6.jpeg", alt: "Engineer at the powerhouse control panels", category: "Technical", w: 960, h: 1280 },
+    { src: "/gallery/em-7.jpeg", alt: "Powerhouse — mechanical and electrical equipment", category: "Technical", w: 1280, h: 1280 },
+    { src: "/gallery/em-8.jpeg", alt: "Powerhouse — mechanical and electrical equipment", category: "Technical", w: 1280, h: 963 },
+    { src: "/gallery/em-9.jpeg", alt: "Powerhouse — mechanical and electrical equipment", category: "Technical", w: 1224, h: 1224 },
+    { src: "/gallery/em-10.jpeg", alt: "Powerhouse — mechanical and electrical equipment", category: "Technical", w: 1280, h: 1280 },
+    { src: "/gallery/em-11.jpeg", alt: "Powerhouse — mechanical and electrical equipment", category: "Technical", w: 1600, h: 1200 },
+    { src: "/gallery/em-12.jpeg", alt: "Powerhouse — mechanical and electrical equipment", category: "Technical", w: 963, h: 1280 },
   ],
   "transmission-corridor": [
     { src: "/gallery/grid-1.jpeg", alt: "33 kV switchyard — transformers and transmission gantries", category: "Technical", w: 1200, h: 1600 },

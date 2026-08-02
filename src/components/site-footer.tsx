@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MapPin } from "lucide-react";
 import { FooterLeadColumn } from "@/components/footer-lead-column";
 import { SiteLogo } from "@/components/site-logo";
 import { SITE_IMAGES } from "@/lib/site-config";
@@ -6,6 +7,8 @@ import { SITE_IMAGES } from "@/lib/site-config";
 const PHONE_DISPLAY = "01-4106123";
 const PHONE_HREF = "tel:+97714106123";
 const EMAIL = "unitechhydropower@gmail.com";
+const OFFICE_MAP_URL =
+  "https://www.google.com/maps/dir//Mustang+Coffee,+M8P8%2B9G3,+Lalitpur+44700,+Kathmandu+44600/@27.6938375,85.3239595,15z/data=!3m1!4b1!4m8!4m7!1m0!1m5!1m1!1s0x39eb19b4f5e41525:0x701a42300fdeb722!2m2!1d85.3162877!2d27.6858805?entry=ttu";
 
 /** Replace with official profile URLs when published. */
 const SOCIAL_LINKEDIN = "https://www.linkedin.com/";
@@ -84,6 +87,15 @@ export function SiteFooter() {
                 <p className="font-semibold text-white">Project sites</p>
                 <p className="mt-1">Taplejung &amp; Panchthar</p>
               </div>
+              <a
+                href={OFFICE_MAP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#22D3EE] transition-colors hover:text-white"
+              >
+                <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                View on map
+              </a>
             </div>
           </div>
 
