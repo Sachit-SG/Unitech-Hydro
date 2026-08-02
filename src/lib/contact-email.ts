@@ -39,7 +39,7 @@ export async function sendSubscribeNotification(email: string): Promise<SendCont
   const html = `
     <p>A visitor subscribed to project updates from the website footer.</p>
     <p><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>
-    <p style="color:#64748b;font-size:12px">Sent from unitechhydropower.com footer</p>
+    <p style="color:#64748b;font-size:12px">Sent from unitechhydropower.com.np footer</p>
   `.trim();
 
   const response = await fetch("https://api.resend.com/emails", {
@@ -92,7 +92,7 @@ export async function sendContactEmail(payload: ContactPayload): Promise<SendCon
     message,
     "",
     "---",
-    "Sent from unitechhydropower.com contact form",
+    "Sent from unitechhydropower.com.np contact form",
   ].join("\n");
 
   const html = `
@@ -102,7 +102,7 @@ export async function sendContactEmail(payload: ContactPayload): Promise<SendCon
     <hr />
     <p style="white-space:pre-wrap">${escapeHtml(message)}</p>
     <hr />
-    <p style="color:#64748b;font-size:12px">Sent from unitechhydropower.com contact form</p>
+    <p style="color:#64748b;font-size:12px">Sent from unitechhydropower.com.np contact form</p>
   `.trim();
 
   const response = await fetch("https://api.resend.com/emails", {

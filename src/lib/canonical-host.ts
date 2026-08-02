@@ -1,11 +1,11 @@
 /** Primary public hostname — used for SEO, sitemap, and redirects. */
-export const CANONICAL_HOST = "unitechhydropower.com";
+export const CANONICAL_HOST = "unitechhydropower.com.np";
 
 /** Hostnames that should 308-redirect to the canonical site. */
 const ALTERNATE_HOSTS = new Set([
-  "www.unitechhydropower.com",
-  "unitechhydropower.com.np",
   "www.unitechhydropower.com.np",
+  "unitechhydropower.com",
+  "www.unitechhydropower.com",
 ]);
 
 export function getRequestHost(request: Request): string | null {

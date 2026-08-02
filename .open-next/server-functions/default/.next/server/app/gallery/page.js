@@ -1,5 +1,5 @@
 var R=require("../../chunks/ssr/[turbopack]_runtime.js")("server/app/gallery/page.js")
-R.c("server/chunks/ssr/[root-of-the-server]__1_u-6qc._.js")
+R.c("server/chunks/ssr/[root-of-the-server]__0xm739y._.js")
 R.c("server/chunks/ssr/_06ds7n8._.js")
 R.c("server/chunks/ssr/node_modules_next_dist_0bw_x_7._.js")
 R.c("server/chunks/ssr/src_components_page-shell_tsx_14ulib6._.js")
