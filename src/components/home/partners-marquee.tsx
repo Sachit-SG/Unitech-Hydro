@@ -23,7 +23,6 @@ export function PartnersMarquee() {
       >
         {TRACK.map((partner, idx) => (
           <div
-            // eslint-disable-next-line react/no-array-index-key
             key={`${partner.id}-${idx}`}
             className="flex h-16 w-40 shrink-0 select-none items-center justify-center px-2"
             title={partner.name}

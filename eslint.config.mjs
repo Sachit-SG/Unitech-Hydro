@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Cloudflare deploy bundle — generated output, not source.
+    ".open-next/**",
   ]),
 ]);
 

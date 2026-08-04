@@ -11,8 +11,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/about",
     "/projects",
     "/gallery",
+    // "/news" is deliberately absent — it 307s to /blog?view=news, and a
+    // sitemap must only list canonical 200 URLs.
     "/blog",
-    "/news",
     "/impact",
     "/contact",
     "/privacy",

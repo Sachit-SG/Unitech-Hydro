@@ -28,7 +28,7 @@ type NewsFormState = {
   externalUrl: string;
 };
 
-const emptyForm = (mode: PanelMode): NewsFormState => ({
+const emptyForm = (): NewsFormState => ({
   title: "",
   publishDate: undefined,
   content: "",
@@ -58,7 +58,7 @@ export function NewsNoticesPanel({ mode }: NewsNoticesPanelProps) {
   const [error, setError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<NewsFormState>(() => emptyForm(mode));
+  const [form, setForm] = useState<NewsFormState>(() => emptyForm());
   const [saving, setSaving] = useState(false);
   const [coverUploading, setCoverUploading] = useState(false);
   const coverFileInputRef = useRef<HTMLInputElement>(null);
@@ -89,7 +89,7 @@ export function NewsNoticesPanel({ mode }: NewsNoticesPanelProps) {
 
   function openCreateDialog() {
     setEditingId(null);
-    setForm(emptyForm(mode));
+    setForm(emptyForm());
     setDialogOpen(true);
   }
 
@@ -192,7 +192,7 @@ export function NewsNoticesPanel({ mode }: NewsNoticesPanelProps) {
         setPosts((prev) => [data.post!, ...prev]);
       }
       setDialogOpen(false);
-      setForm(emptyForm(mode));
+      setForm(emptyForm());
       setEditingId(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");

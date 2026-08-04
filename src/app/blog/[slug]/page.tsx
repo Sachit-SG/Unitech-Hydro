@@ -107,7 +107,6 @@ export default async function BlogArticlePage({ params }: BlogArticlePageProps) 
               <div className="mt-8 space-y-5 border-t border-slate-200 pt-8 text-base leading-[1.85] text-brand-slate/90 md:text-[1.05rem]">
                 {paragraphs.length > 0 ?
                   paragraphs.map((paragraph, index) => (
-                    // eslint-disable-next-line react/no-array-index-key
                     <p key={index}>{paragraph}</p>
                   ))
                 : <p className="text-brand-slate/70">Full article text is not available yet.</p>}
