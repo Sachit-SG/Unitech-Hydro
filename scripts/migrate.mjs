@@ -14,7 +14,7 @@ if (!url) {
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
-const schema = readFileSync(join(here, "..", "db", "schema.sql"), "utf8");
+const schema = readFileSync(join(here, "..", "db", process.argv.includes("--shareholder-register") ? "shareholder-register.sql" : process.argv.includes("--shareholders") ? "shareholders.sql" : process.argv.includes("--gallery-visibility") ? "gallery-visibility.sql" : "schema.sql"), "utf8");
 
 const sql = neon(url);
 

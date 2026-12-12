@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { GalleryProjectPageClient } from "@/components/gallery/gallery-project-page-client";
+import { GalleryProjectView } from "@/components/gallery/gallery-project-view";
+import { getMergedGalleryForProject } from "@/lib/gallery-public";
+
+export const dynamic = "force-dynamic";
 import {
   galleryBentoItems,
   galleryDetailImages,
@@ -28,16 +31,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function GalleryProjectPage({ params }: PageProps) {
   const { id } = await params;
-  const images = getProjectGalleryImages(id) ?? galleryDetailImages[id];
-  if (!images) notFound();
+  if (!getProjectGalleryImages(id) && !galleryDetailImages[id]) notFound();
+  const images = await getMergedGalleryForProject(id);
 
   const title = getGalleryProjectTitle(id);
 
   return (
-    <GalleryProjectPageClient
+    <GalleryProjectView
       projectId={id}
       title={title}
-      defaultImages={images}
+      images={images}
     />
   );
 }

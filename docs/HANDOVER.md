@@ -1,3 +1,5 @@
+> **2026-12-11 update:** Read [SECURITY-RELEASE.md](SECURITY-RELEASE.md) and [SHAREHOLDER-REQUIREMENTS.md](SHAREHOLDER-REQUIREMENTS.md) first. Earlier operational claims below are historical and are not evidence of current incident containment or a ready handover. Primary domain is `.com.np`; Node 22 is required.
+
 # Unitech Hydropower — Project Handover Plan
 
 **Purpose:** Transfer full ownership of the website to Unitech Hydropower Company Ltd. so the original developer can step away with nothing left running only on their personal accounts.
@@ -145,7 +147,7 @@ npm run db:seed-gallery     # optional: add catalog images to DB
 ```bash
 npm run deploy
 ```
-Requires: Node 20+, Wrangler authenticated (`npx wrangler login`), all secrets set on Cloudflare.
+Requires: Node 22, Wrangler authenticated (`npx wrangler login`), all secrets set on Cloudflare.
 
 ### Cloudflare SSL (one-time, in dashboard)
 - **Always Use HTTPS:** ON
@@ -175,7 +177,7 @@ Complete every item before you consider the project “off your plate.”
 
 ### Credentials you must NOT keep using
 - [ ] Delete or archive local `.env.local` after documenting what was transferred
-- [ ] Remove `ADMIN_SECRET=unitech-admin-2026` from any shared docs (weak default — must be changed in prod)
+- [ ] Remove any shared or example admin passwords from documentation; rotate exposed credentials.
 
 ### Documentation
 - [ ] Send client this `docs/HANDOVER.md`

@@ -1,3 +1,5 @@
+import { rejectCrossOriginWrite } from "@/lib/admin-auth";
+import { readJsonObject, textInput } from "@/lib/request-validation";
 import { NextResponse } from "next/server";
 import { passwordsMatch } from "@/lib/admin-password";
 import {
@@ -9,6 +11,8 @@ import { apiErrorResponse } from "@/lib/api-error";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const forbidden = rejectCrossOriginWrite(request);
+  if (forbidden) return forbidden;
   try {
     const limit = await enforceRateLimit(request, "admin-login", 5, 15 * 60);
     if (!limit.allowed) {
@@ -30,14 +34,9 @@ export async function POST(request: Request) {
       );
     }
 
-    let body: { password?: unknown };
-    try {
-      body = (await request.json()) as { password?: unknown };
-    } catch {
-      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-    }
+    const body = await readJsonObject(request);
 
-    const password = typeof body.password === "string" ? body.password : "";
+    const password = textInput(body.password, "Password", 1024);
     if (!password || !passwordsMatch(password, secret)) {
       return NextResponse.json({ error: "Invalid password" }, { status: 401 });
     }

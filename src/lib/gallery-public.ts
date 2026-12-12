@@ -1,55 +1,28 @@
 import "server-only";
+import { getGalleryAlbumIds, galleryDetailImages, type GalleryDetailImage } from "@/lib/gallery-data";
+import { dbReady, listGallery, listHiddenGalleryImages } from "@/lib/repos";
 
-import {
-  getGalleryAlbumIds,
-  mergeStaticGalleryImages,
-  type GalleryDetailImage,
-} from "@/lib/gallery-data";
-import { listGallery } from "@/lib/repos";
-
-/** Static defaults + database rows for a project gallery page (merged albums). */
-export async function getMergedGalleryForProject(
-  projectId: string,
-): Promise<GalleryDetailImage[]> {
-  const albumIds = getGalleryAlbumIds(projectId);
-  if (!albumIds?.length) return [];
-
-  const seen = new Set<string>();
+/** Merge in stored order; a deletion remains authoritative over built-in photos. */
+export async function getMergedGalleryForProject(projectId: string): Promise<GalleryDetailImage[]> {
+  const ids = getGalleryAlbumIds(projectId);
+  if (!ids) return [];
   const merged: GalleryDetailImage[] = [];
-
-  const prepend = (img: GalleryDetailImage) => {
-    if (seen.has(img.src)) return;
-    seen.add(img.src);
-    merged.unshift(img);
+  const seen = new Set<string>();
+  const add = (image: GalleryDetailImage) => {
+    if (!seen.has(image.src)) { seen.add(image.src); merged.push(image); }
   };
-
-  const append = (img: GalleryDetailImage) => {
-    if (seen.has(img.src)) return;
-    seen.add(img.src);
-    merged.push(img);
-  };
-
-  // Admin uploads and DB rows first (newest album order preserved).
-  for (const albumId of albumIds) {
-    try {
-      const rows = await listGallery(albumId);
-      for (const row of rows) {
-        prepend({
-          src: row.src,
-          alt: row.alt,
-          category: row.category,
-          w: row.w ?? undefined,
-          h: row.h ?? undefined,
-        });
-      }
-    } catch {
-      // continue with static fallbacks
+  const hidden = new Map<string, Set<string>>();
+  for (const id of ids) {
+    if (dbReady()) {
+      const [rows, removed] = await Promise.all([listGallery(id), listHiddenGalleryImages(id)]);
+      hidden.set(id, new Set(removed));
+      for (const row of rows) add({ src: row.src, alt: row.alt, category: row.category, w: row.w ?? undefined, h: row.h ?? undefined });
     }
   }
-
-  for (const img of mergeStaticGalleryImages(albumIds)) {
-    append(img);
+  for (const id of ids) {
+    for (const image of galleryDetailImages[id] ?? []) {
+      if (!hidden.get(id)?.has(image.src)) add(image);
+    }
   }
-
   return merged;
 }

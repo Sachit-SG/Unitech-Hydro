@@ -36,7 +36,7 @@ export function GalleryTabContent({ onSave }: GalleryTabContentProps) {
   const [albums, setAlbums] = useState<Record<string, AlbumImage[]>>({});
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
-  const [projectLoading, setProjectLoading] = useState(false);
+  const [projectLoading, setProjectLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -51,8 +51,6 @@ export function GalleryTabContent({ onSave }: GalleryTabContentProps) {
 
   const loadProject = useCallback(async (projectId: string) => {
     if (!projectId) return;
-    setProjectLoading(true);
-    setError(null);
     try {
       const res = await fetch(`/api/admin/gallery?projectId=${encodeURIComponent(projectId)}`, {
         cache: "no-store",
@@ -70,8 +68,6 @@ export function GalleryTabContent({ onSave }: GalleryTabContentProps) {
   }, []);
 
   const refreshAll = useCallback(async () => {
-    setLoading(true);
-    setError(null);
     try {
       await loadCounts();
       await loadProject(activeProjectId);
@@ -83,13 +79,36 @@ export function GalleryTabContent({ onSave }: GalleryTabContentProps) {
   }, [activeProjectId, loadCounts, loadProject]);
 
   useEffect(() => {
-    void refreshAll();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- initial load only
+    const controller = new AbortController();
+    fetch("/api/admin/gallery?countsOnly=true", { cache: "no-store", signal: controller.signal })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error ?? "Failed to load counts");
+        return data.counts ?? {};
+      })
+      .then((items) => { if (!controller.signal.aborted) setCounts(items); })
+      .catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Failed to load gallery"); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
-    if (!activeProjectId || albums[activeProjectId]) return;
-    void loadProject(activeProjectId);
-  }, [activeProjectId, albums, loadProject]);
+    const controller = new AbortController();
+    fetch(`/api/admin/gallery?projectId=${encodeURIComponent(activeProjectId)}`, { cache: "no-store", signal: controller.signal })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error ?? "Failed to load album");
+        return ((data.images ?? []) as GalleryRow[]).map(toAlbumImage);
+      })
+      .then((items) => {
+        if (controller.signal.aborted) return;
+        setAlbums((prev) => ({ ...prev, [activeProjectId]: items }));
+        setCounts((prev) => ({ ...prev, [activeProjectId]: items.length }));
+      })
+      .catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Failed to load album"); })
+      .finally(() => { if (!controller.signal.aborted) setProjectLoading(false); });
+    return () => controller.abort();
+  }, [activeProjectId]);
 
   const activeAlbum = albums[activeProjectId] ?? [];
   const activeProject = galleryBentoItems.find((b) => b.id === activeProjectId);
@@ -204,7 +223,7 @@ export function GalleryTabContent({ onSave }: GalleryTabContentProps) {
             <button
               key={item.id}
               type="button"
-              onClick={() => setActiveProjectId(item.id)}
+              onClick={() => { setActiveProjectId(item.id); setProjectLoading(!albums[item.id]); setError(null); }}
               className={cn(
                 "rounded-[4px] border px-3 py-2 text-sm font-medium transition-colors",
                 active ?
@@ -251,7 +270,7 @@ export function GalleryTabContent({ onSave }: GalleryTabContentProps) {
             </button>
             <button
               type="button"
-              onClick={() => void refreshAll()}
+              onClick={() => { setLoading(true); setError(null); void refreshAll(); }}
               className="rounded-[4px] border border-cloud bg-white px-3 py-2 text-sm font-medium text-brand-slate hover:border-brand-blue/30"
             >
               Refresh

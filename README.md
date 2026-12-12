@@ -1,45 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Unitech Hydropower
 
-## Getting Started
+Next.js marketing website and admin CMS, deployed to Cloudflare Workers through OpenNext. Data uses Neon Postgres; contact/subscribe delivery uses Resend. Node **22** is required by this project.
 
-First, run the development server:
+## Local development
 
-```bash
+```sh
+npm ci --ignore-scripts
+cp .env.example .env.local
+# Supply development-only credentials; shareholder collection stays disabled by default.
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Never reuse the previously exposed credentials. Read [the security release gate](docs/SECURITY-RELEASE.md) before deploying or enabling real data collection.
 
-You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
+## Shareholder service
 
-## Cloudflare Workers (OpenNext)
+- `/form`: shareholder submission and consent-aware public name search.
+- `/admin?tab=shareholders`: private staff review; approval/unpublish controls.
+- Public results contain only name, address and contact number.
+- DOB uses AD. Number of shares is optional. Other listed identity fields are required and kept out of public responses.
+- Collection/search remain disabled unless `SHAREHOLDER_FORMS_ENABLED=true`; private data also needs a separate encryption key and the additive schema.
 
-This repo is configured to deploy to Cloudflare Workers via OpenNext:
+See [confirmed requirements](docs/SHAREHOLDER-REQUIREMENTS.md), [QA evidence](docs/QA-2026-12-11.md), and [release instructions](docs/SECURITY-RELEASE.md).
 
-```bash
-npm run preview
-npm run deploy
+## Checks and builds
+
+```sh
+npm run lint
+npm test
+npm run test:db       # Requires local PostgreSQL tools; synthetic temporary database only.
+npm run build
+npm run build:worker # Builds the actual Cloudflare bundle without deploying.
 ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm run preview` starts a Worker preview. `npm run deploy` changes production and requires the security release gate plus explicit release authorization.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The pinned CI workflow runs lint, security regressions, PostgreSQL checks, dependency audit and the Worker build. CI's remote result is unverified until the branch is pushed through the required pre-push gate.

@@ -1,3 +1,4 @@
+import { readJsonObject, textInput } from "@/lib/request-validation";
 import { NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/api-error";
 import { sendContactEmail } from "@/lib/contact-email";
@@ -6,14 +7,6 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 export const dynamic = "force-dynamic";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-type ContactBody = {
-  name?: string;
-  email?: string;
-  subject?: string;
-  message?: string;
-  company?: string;
-};
 
 export async function POST(request: Request) {
   try {
@@ -28,21 +21,16 @@ export async function POST(request: Request) {
       );
     }
 
-    let body: ContactBody;
-    try {
-      body = (await request.json()) as ContactBody;
-    } catch {
-      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
-    }
+    const body = await readJsonObject(request);
 
-    if (body.company?.trim()) {
+    if (textInput(body.company, "Company", 200, true)) {
       return NextResponse.json({ ok: true });
     }
 
-    const name = body.name?.trim() ?? "";
-    const email = body.email?.trim() ?? "";
-    const subject = body.subject?.trim() ?? "";
-    const message = body.message?.trim() ?? "";
+    const name = textInput(body.name, "Name", 120, true);
+    const email = textInput(body.email, "Email", 254, true);
+    const subject = textInput(body.subject, "Subject", 200, true);
+    const message = textInput(body.message, "Message", 8000, true);
 
     if (!name || name.length > 120) {
       return NextResponse.json({ error: "Please enter your name." }, { status: 400 });

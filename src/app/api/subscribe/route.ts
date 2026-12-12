@@ -1,3 +1,4 @@
+import { readJsonObject, textInput } from "@/lib/request-validation";
 import { NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/api-error";
 import { sendSubscribeNotification } from "@/lib/contact-email";
@@ -6,11 +7,6 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 export const dynamic = "force-dynamic";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-type SubscribeBody = {
-  email?: string;
-  company?: string;
-};
 
 export async function POST(request: Request) {
   try {
@@ -25,18 +21,13 @@ export async function POST(request: Request) {
       );
     }
 
-    let body: SubscribeBody;
-    try {
-      body = (await request.json()) as SubscribeBody;
-    } catch {
-      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
-    }
+    const body = await readJsonObject(request);
 
-    if (body.company?.trim()) {
+    if (textInput(body.company, "Company", 200, true)) {
       return NextResponse.json({ ok: true });
     }
 
-    const email = body.email?.trim() ?? "";
+    const email = textInput(body.email, "Email", 254, true);
     if (!email || !EMAIL_RE.test(email) || email.length > 254) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }

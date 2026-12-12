@@ -168,9 +168,9 @@ const PROJECT_GALLERY_ALBUMS: Record<string, readonly string[]> = {
 
 /** Album slugs that make up a public project gallery page. */
 export function getGalleryAlbumIds(primaryId: string): string[] | undefined {
-  const albumIds = PROJECT_GALLERY_ALBUMS[primaryId];
+  const albumIds = Object.hasOwn(PROJECT_GALLERY_ALBUMS, primaryId) ? PROJECT_GALLERY_ALBUMS[primaryId] : undefined;
   if (albumIds) return [...albumIds];
-  if (galleryDetailImages[primaryId]) return [primaryId];
+  if (Object.hasOwn(galleryDetailImages, primaryId)) return [primaryId];
   return undefined;
 }
 

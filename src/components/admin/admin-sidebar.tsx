@@ -10,6 +10,7 @@ const navItems = [
   { tab: "blog", label: "Blog" },
   { tab: "news", label: "News" },
   { tab: "popup", label: "Popup" },
+  { tab: "shareholders", label: "Shareholders" },
 ] as const;
 
 function resolveTab(raw: string | null): string {
@@ -25,8 +26,8 @@ export function AdminSidebar() {
   const onAdmin = pathname === "/admin" || pathname?.startsWith("/admin/");
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 flex w-56 flex-col bg-brand-blue text-white">
-      <div className="border-b border-white/10 px-5 py-6">
+    <aside className="relative z-40 flex w-full flex-col bg-brand-blue text-white md:fixed md:inset-y-0 md:left-0 md:w-56">
+      <div className="border-b border-white/10 px-5 py-4 md:py-6">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-cyan">
           Unitech
         </p>
@@ -35,7 +36,7 @@ export function AdminSidebar() {
         </p>
       </div>
 
-      <nav className="flex-1 space-y-0.5 px-3 py-4" aria-label="Admin navigation">
+      <nav className="flex flex-wrap gap-1 px-3 py-3 md:flex-1 md:flex-col md:gap-0.5 md:py-4" aria-label="Admin navigation">
         {navItems.map((item) => {
           const isActive = onAdmin && activeTab === item.tab;
           return (

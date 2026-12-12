@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
@@ -68,24 +68,19 @@ export function NewsNoticesPanel({ mode }: NewsNoticesPanelProps) {
     [posts, category],
   );
 
-  const loadPosts = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/admin/posts", { cache: "no-store" });
-      const data = (await res.json()) as { posts?: Post[]; error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Failed to load posts");
-      setPosts(data.posts ?? []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load posts");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void loadPosts();
-  }, [loadPosts]);
+    const controller = new AbortController();
+    fetch("/api/admin/posts", { cache: "no-store", signal: controller.signal })
+      .then(async (res) => {
+        const data = (await res.json()) as { posts?: Post[]; error?: string };
+        if (!res.ok) throw new Error(data.error ?? "Failed to load posts");
+        return data.posts ?? [];
+      })
+      .then((items) => { if (!controller.signal.aborted) setPosts(items); })
+      .catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Failed to load posts"); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, []);
 
   function openCreateDialog() {
     setEditingId(null);
