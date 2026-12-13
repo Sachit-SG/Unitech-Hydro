@@ -38,12 +38,10 @@ export function InteractiveFeatures({
   duration = AUTO_ADVANCE_MS,
   className,
 }: InteractiveFeaturesProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [progress, setProgress] = useState(0);
+  const [{ activeIndex, progress }, setPlayback] = useState({ activeIndex: 0, progress: 0 });
 
   const selectFeature = useCallback((index: number) => {
-    setActiveIndex(index);
-    setProgress(0);
+    setPlayback({ activeIndex: index, progress: 0 });
   }, []);
 
   // Deep-link: /about#vision or #mission opens the matching tab.
@@ -54,8 +52,7 @@ export function InteractiveFeatures({
       if (!hash) return;
       const idx = features.findIndex((f) => f.title.toLowerCase().includes(hash));
       if (idx >= 0) {
-        setActiveIndex(idx);
-        setProgress(0);
+        setPlayback({ activeIndex: idx, progress: 0 });
       }
     };
     applyHash();
@@ -66,18 +63,15 @@ export function InteractiveFeatures({
   useEffect(() => {
     if (features.length <= 1) return;
 
-    setProgress(0);
     const tickMs = 50;
     const increment = (tickMs / duration) * 100;
 
     const interval = window.setInterval(() => {
-      setProgress((prev) => {
-        const next = prev + increment;
-        if (next >= 100) {
-          setActiveIndex((current) => (current + 1) % features.length);
-          return 0;
-        }
-        return next;
+      setPlayback((prev) => {
+        const next = prev.progress + increment;
+        return next >= 100
+          ? { activeIndex: (prev.activeIndex + 1) % features.length, progress: 0 }
+          : { ...prev, progress: next };
       });
     }, tickMs);
 

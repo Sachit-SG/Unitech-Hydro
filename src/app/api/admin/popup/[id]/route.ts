@@ -1,3 +1,5 @@
+import { uuidInput } from "@/lib/request-validation";
+import { rejectIfNotAdmin } from "@/lib/admin-auth";
 import { NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/api-error";
 import { deletePopupImage } from "@/lib/repos";
@@ -10,10 +12,13 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const unauthorized = await rejectIfNotAdmin(request);
+    if (unauthorized) return unauthorized;
     const limited = await rejectIfAdminWriteRateLimited(request);
     if (limited) return limited;
 
-    const { id } = await params;
+    const { id: rawId } = await params;
+    const id = uuidInput(rawId);
     await deletePopupImage(id);
     return NextResponse.json({ ok: true });
   } catch (err) {

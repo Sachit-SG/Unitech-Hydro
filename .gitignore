@@ -36,6 +36,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -43,3 +44,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local agent state and project memory
+/.codex/
+PROJECT-MEMORY.md
+CLAUDE.local.md
+
+# Private shareholder source data and import material
+/share holder details.xlsx
+/private-imports/

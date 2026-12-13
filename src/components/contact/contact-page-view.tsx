@@ -1,11 +1,15 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, Loader2, Mail, MapPin, Phone } from "lucide-react";
 import { REVEAL_DISTANCE, REVEAL_DURATION, REVEAL_EASE } from "@/components/ui/reveal";
 
 const CONTACT_EMAIL = "unitechhydropower@gmail.com";
+const OFFICE_ADDRESS = "Lalitpur-01, Kupondole, Lalitpur Metropolitan City, Lalitpur, Nepal";
+const OFFICE_MAP_DIRECTIONS_URL =
+  "https://www.google.com/maps/dir//Mustang+Coffee,+M8P8%2B9G3,+Lalitpur+44700,+Kathmandu+44600/@27.6938375,85.3239595,15z/data=!3m1!4b1!4m8!4m7!1m0!1m5!1m1!1s0x39eb19b4f5e41525:0x701a42300fdeb722!2m2!1d85.3162877!2d27.6858805?entry=ttu";
 
 const inputClassName =
   "w-full rounded-[4px] border border-slate-200 bg-slate-50 px-4 py-3 text-slate-700 placeholder-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#22D3EE]";
@@ -256,6 +260,52 @@ export function ContactPageView() {
           }
         </motion.div>
       </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: REVEAL_DISTANCE }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: REVEAL_DURATION, ease: REVEAL_EASE }}
+        className="mx-auto mt-10 max-w-[1200px] overflow-hidden rounded-[4px] border border-slate-200 bg-white shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)]"
+      >
+        <div className="flex flex-col gap-2 p-8 md:flex-row md:items-center md:justify-between md:p-10">
+          <div>
+            <h2 className="font-heading text-xl font-bold text-[#0A3A63] md:text-2xl">
+              Find us
+            </h2>
+            <p className="mt-1 text-sm text-slate-500 md:text-base">{OFFICE_ADDRESS}</p>
+          </div>
+          <a
+            href={OFFICE_MAP_DIRECTIONS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-fit items-center gap-2 rounded-[4px] border border-[#0A3A63]/15 px-4 py-2.5 text-sm font-semibold text-[#0A3A63] transition-colors hover:bg-[#0A3A63]/5"
+          >
+            Get directions
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+        </div>
+        <a
+          href={OFFICE_MAP_DIRECTIONS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open Unitech Hydropower head office location in Google Maps"
+          className="group relative block h-[420px] w-full overflow-hidden bg-slate-100 md:h-[480px]"
+        >
+          <Image
+            src="/images/contact-map.jpg"
+            alt="Map showing Unitech Hydropower's head office near Mustang Coffee, Lalitpur"
+            fill
+            sizes="(min-width: 768px) 1200px, 100vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/5" />
+          <span className="pointer-events-none absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-[4px] bg-white px-3 py-2 text-xs font-semibold text-[#0A3A63] opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+            Open in Google Maps
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </span>
+        </a>
+      </motion.div>
     </main>
   );
 }

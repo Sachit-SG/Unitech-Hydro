@@ -13,6 +13,7 @@ type NavItem = { href: string; label: string; children?: readonly NavChild[] };
 
 const navItems: readonly NavItem[] = [
   { href: "/", label: "Home" },
+  { href: "/form", label: "Shareholders" },
   {
     href: "/about",
     label: "About Us",
@@ -102,7 +103,7 @@ function AboutDropdown({
           aria-controls={menuId}
           aria-label={`${label} menu`}
           onClick={() => setOpen((value) => !value)}
-          className="inline-flex h-9 w-8 items-center justify-center rounded-[4px] hover:bg-slate-50"
+          className="inline-flex h-9 w-5 items-center justify-center rounded-[4px] hover:bg-slate-50"
         >
           <ChevronDown
             className={cn(
@@ -149,15 +150,10 @@ function AboutDropdown({
   );
 }
 
-export function SiteHeader() {
-  const pathname = usePathname();
+function SiteHeaderView({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
 
-  useEffect(() => {
-    setOpen(false);
-    setMobileAboutOpen(false);
-  }, [pathname]);
 
   return (
     <header className="fixed inset-x-0 top-0 z-[200] isolate border-b border-slate-100/90 bg-white/95 shadow-[0_1px_0_rgba(10,58,99,0.04)] backdrop-blur-md pointer-events-auto">
@@ -186,7 +182,7 @@ export function SiteHeader() {
                 <Link
                   key={href}
                   href={href}
-                  className="ml-1 inline-flex min-h-10 items-center rounded-md bg-[#0A3A63] px-5 text-[13px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0A3A63]/90"
+                  className="inline-flex min-h-10 items-center rounded-md bg-[#0A3A63] px-5 text-[13px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0A3A63]/90"
                 >
                   {label}
                 </Link>
@@ -324,4 +320,9 @@ export function SiteHeader() {
       </AnimatePresence>
     </header>
   );
+}
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  return <SiteHeaderView key={pathname} pathname={pathname} />;
 }

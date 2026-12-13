@@ -7,10 +7,10 @@ export function apiErrorResponse(
   fallbackStatus = 500,
 ): NextResponse {
   if (err instanceof ValidationError) {
-    return NextResponse.json({ error: err.message }, { status: 400 });
+    return NextResponse.json({ error: err.message }, { status: err.status });
   }
 
-  console.error(`[${logLabel}]`, err);
+  console.error(`[${logLabel}]`, err instanceof Error ? err.name : "UnknownError");
   return NextResponse.json(
     { error: "Something went wrong. Please try again." },
     { status: fallbackStatus },

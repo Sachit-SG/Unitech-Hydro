@@ -58,7 +58,7 @@ export function AboutPreview() {
                     Public Ltd (BS)
                   </p>
                 </div>
-                <p className="mt-1.5 font-heading text-sm font-bold text-brand-blue">2079/10/19</p>
+                <p className="mt-1.5 font-heading text-sm font-bold text-brand-blue">2079/10/06</p>
               </div>
               <div className="col-span-2 rounded-[4px] border border-slate-200/80 bg-white px-3 py-3 shadow-sm">
                 <div className="flex items-start gap-2">

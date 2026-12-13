@@ -1,4 +1,5 @@
 import "server-only";
+import { ValidationError } from "@/lib/validation-error";
 import { NextResponse } from "next/server";
 import { getSql, isDbConfigured } from "@/lib/db";
 
@@ -50,14 +51,14 @@ async function checkRateLimitDb(
     `) as { hits: number; retry_after: number }[];
 
     const row = rows[0];
-    if (!row) return { allowed: true };
+    if (!row) throw new Error("Missing rate limit result");
 
     if (row.hits > limit) {
       return { allowed: false, retryAfterSeconds: Math.max(1, row.retry_after) };
     }
     return { allowed: true };
-  } catch (err) {
-    console.error("[rate-limit] db fallback to memory", err);
+  } catch {
+    console.error("[rate-limit] shared limiter unavailable");
     return null;
   }
 }
@@ -68,6 +69,14 @@ function checkRateLimitMemory(
   windowSeconds: number,
 ): RateLimitResult {
   const now = Date.now();
+  if (memoryBuckets.size >= 10_000) {
+    for (const [key, bucket] of memoryBuckets) {
+      if (bucket.resetAt <= now) memoryBuckets.delete(key);
+    }
+    if (memoryBuckets.size >= 10_000 && !memoryBuckets.has(bucketKey)) {
+      return { allowed: false, retryAfterSeconds: windowSeconds };
+    }
+  }
   const existing = memoryBuckets.get(bucketKey);
 
   if (!existing || existing.resetAt <= now) {
@@ -92,6 +101,9 @@ export async function checkRateLimit(
 ): Promise<RateLimitResult> {
   const dbResult = await checkRateLimitDb(bucketKey, limit, windowSeconds);
   if (dbResult) return dbResult;
+  if (process.env.NODE_ENV === "production") {
+    throw new ValidationError("Service temporarily unavailable. Please try again later.", 503);
+  }
   return checkRateLimitMemory(bucketKey, limit, windowSeconds);
 }
 

@@ -1,4 +1,5 @@
 "use client";
+import { ShareholdersPanel } from "@/components/admin/shareholders-panel";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -6,7 +7,7 @@ import { GalleryTabContent } from "@/components/admin/gallery-tab-content";
 import { NewsNoticesPanel } from "@/components/admin/news-notices-panel";
 import { PopupTabContent } from "@/components/admin/popup-tab-content";
 
-const VALID_TABS = ["gallery", "blog", "news", "popup"] as const;
+const VALID_TABS = ["gallery", "blog", "news", "popup", "shareholders"] as const;
 type AdminTab = (typeof VALID_TABS)[number];
 
 const LEGACY_TAB_MAP: Record<string, AdminTab> = {
@@ -19,13 +20,14 @@ const TITLES: Record<AdminTab, string> = {
   blog: "Blog",
   news: "News",
   popup: "Popup",
+  shareholders: "Shareholders",
 };
 
 function parseTab(value: string | null): AdminTab {
   if (value && VALID_TABS.includes(value as AdminTab)) {
     return value as AdminTab;
   }
-  if (value && value in LEGACY_TAB_MAP) {
+  if (value && Object.hasOwn(LEGACY_TAB_MAP, value)) {
     return LEGACY_TAB_MAP[value];
   }
   return "gallery";
@@ -34,14 +36,11 @@ function parseTab(value: string | null): AdminTab {
 export function AdminCommandCenter() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<AdminTab>(() =>
-    parseTab(searchParams.get("tab")),
-  );
+  const activeTab = parseTab(searchParams.get("tab"));
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const tab = parseTab(searchParams.get("tab"));
-    setActiveTab(tab);
     const raw = searchParams.get("tab");
     if (raw && raw !== tab) {
       router.replace(`/admin?tab=${tab}`, { scroll: false });
@@ -59,7 +58,7 @@ export function AdminCommandCenter() {
         <h1 className="font-heading text-2xl font-bold tracking-tight text-ink">
           {TITLES[activeTab]}
         </h1>
-        {savedNotice ?
+        {savedNotice && savedNotice.startsWith(`${TITLES[activeTab]} `) ?
           <p
             className="rounded-[4px] border border-brand-cyan/40 bg-brand-cyan/10 px-3 py-1.5 text-sm text-brand-blue"
             role="status"
@@ -69,6 +68,7 @@ export function AdminCommandCenter() {
         : null}
       </header>
 
+      {activeTab === "shareholders" ? <ShareholdersPanel /> : null}
       {activeTab === "gallery" ?
         <GalleryTabContent onSave={handleSectionSave} />
       : null}

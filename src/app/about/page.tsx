@@ -23,7 +23,7 @@ const companyBackground = [
   "Unitech Hydropower Company Limited is a Nepal-based energy development company established with the motto of producing clean and renewable hydroelectricity by efficiently utilising the country’s water resources — committed to sustainable energy development through environmentally responsible hydropower projects that contribute to Nepal’s long-term energy security.",
   "With a strong focus on environmental protection and modern technology, the company generates reliable, efficient power while minimising ecological impact, aligning with global standards of sustainable infrastructure and responsible resource utilisation.",
   "Beyond energy production, Unitech also drives socio-economic development — creating employment and supporting local communities in project-affected areas, improving livelihoods and fostering regional development.",
-  "The Company was established on 2071/06/20 under the Companies Act of Nepal, initially as a Private Limited company and converted to Public Limited on 2079/10/19 to facilitate growth and attract public investment. The head office is located at Lalitpur-01, Kupondole, Lalitpur Metropolitan City.",
+  "The Company was established on 2071/06/20 under the Companies Act of Nepal, initially as a Private Limited company and converted to Public Limited on 2079/10/06 to facilitate growth and attract public investment. The head office is located at Lalitpur-01, Kupondole, Lalitpur Metropolitan City.",
 ] as const;
 
 const chairmanMessageParagraphs = [
@@ -193,7 +193,7 @@ export default function AboutPage() {
                     Public Ltd (BS)
                   </p>
                 </div>
-                <p className="mt-1.5 font-heading text-sm font-bold text-brand-blue">2079/10/19</p>
+                <p className="mt-1.5 font-heading text-sm font-bold text-brand-blue">2079/10/06</p>
               </div>
               <div className="col-span-2 rounded-[4px] border border-slate-200/80 bg-white px-3 py-3 shadow-sm">
                 <div className="flex items-center gap-2">

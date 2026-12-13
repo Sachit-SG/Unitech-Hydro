@@ -1,3 +1,5 @@
+import { rejectIfAdminWriteRateLimited } from "@/lib/rate-limit";
+import { rejectIfNotAdmin } from "@/lib/admin-auth";
 import { NextResponse } from "next/server";
 import { BLOG_POSTS } from "@/lib/blog-content";
 import { galleryDetailImages } from "@/lib/gallery-data";
@@ -14,6 +16,10 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
+    const unauthorized = await rejectIfNotAdmin(request);
+    if (unauthorized) return unauthorized;
+    const limited = await rejectIfAdminWriteRateLimited(request);
+    if (limited) return limited;
     const refresh = new URL(request.url).searchParams.get("refresh");
 
     if (refresh === "blogs") {

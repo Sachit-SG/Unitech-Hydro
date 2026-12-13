@@ -55,10 +55,6 @@ export function SiteNoticePopup() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [isHome]);
 
-  useEffect(() => {
-    if (!images) return;
-    setActiveIndex((i) => Math.min(i, Math.max(0, images.length - 1)));
-  }, [images]);
 
   const canShow = useMemo(() => {
     return isHome && loaded && revealed && images.length > 0 && !isDismissed;

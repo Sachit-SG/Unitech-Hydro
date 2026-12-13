@@ -1,3 +1,7 @@
+import { galleryImageCategories, type GalleryImageCategory } from "@/lib/gallery-data";
+import { objectInput, textInput, integerInput, readJsonObject } from "@/lib/request-validation";
+import { uuidInput } from "@/lib/request-validation";
+import { rejectIfNotAdmin } from "@/lib/admin-auth";
 import { NextResponse } from "next/server";
 import { apiErrorResponse } from "@/lib/api-error";
 import { deleteGalleryImage, updateGalleryImage, type GalleryUpdateInput } from "@/lib/repos";
@@ -6,12 +10,14 @@ import { rejectIfAdminWriteRateLimited } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-function sanitizeGalleryUpdate(body: GalleryUpdateInput): GalleryUpdateInput {
-  const alt = body.alt !== undefined ? body.alt.trim().slice(0, 500) : undefined;
-  if (body.sort_order !== undefined && (!Number.isInteger(body.sort_order) || body.sort_order < 0)) {
-    throw new ValidationError("Invalid sort order.");
-  }
-  return { ...body, alt };
+function sanitizeGalleryUpdate(raw: unknown): GalleryUpdateInput {
+  const body = objectInput(raw);
+  if (body.category !== undefined && !galleryImageCategories.includes(body.category as GalleryImageCategory)) throw new ValidationError("Invalid image category.");
+  return {
+    alt: body.alt === undefined ? undefined : textInput(body.alt, "Alt text", 500, true),
+    category: body.category as GalleryImageCategory | undefined,
+    sort_order: body.sort_order === undefined ? undefined : integerInput(body.sort_order, "Sort order", 0, 1_000_000),
+  };
 }
 
 export async function PATCH(
@@ -19,11 +25,14 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const unauthorized = await rejectIfNotAdmin(request);
+    if (unauthorized) return unauthorized;
     const limited = await rejectIfAdminWriteRateLimited(request);
     if (limited) return limited;
 
-    const { id } = await params;
-    const body = (await request.json()) as GalleryUpdateInput;
+    const { id: rawId } = await params;
+    const id = uuidInput(rawId);
+    const body = await readJsonObject(request, 2_000_000);
     const image = await updateGalleryImage(id, sanitizeGalleryUpdate(body));
     if (!image) return NextResponse.json({ error: "Not found" }, { status: 404 });
     return NextResponse.json({ image });
@@ -37,10 +46,14 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const unauthorized = await rejectIfNotAdmin(request);
+    if (unauthorized) return unauthorized;
+
     const limited = await rejectIfAdminWriteRateLimited(request);
     if (limited) return limited;
 
-    const { id } = await params;
+    const { id: rawId } = await params;
+    const id = uuidInput(rawId);
     await deleteGalleryImage(id);
     return NextResponse.json({ ok: true });
   } catch (err) {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { GalleryBentoTile } from "@/components/gallery/gallery-bento-tile";
 import { PageShell } from "@/components/page-shell";
 import { Reveal } from "@/components/ui/reveal";
-import { TeamPortraitMedia } from "@/components/team/team-portrait-media";
+import { LeadershipProfileCard } from "@/components/about/leadership-profile-card";
 import { galleryBentoItems } from "@/lib/gallery-data";
 import { boardMembers, galleryOperationsTeam } from "@/lib/team-members";
 
@@ -55,43 +55,6 @@ function SubsectionHeading({
   );
 }
 
-function ProfileCard({
-  name,
-  title,
-  photoSrc,
-  noStockPlaceholder,
-}: {
-  name: string;
-  title: string;
-  photoSrc?: string;
-  noStockPlaceholder?: boolean;
-}) {
-  return (
-    <div className="group overflow-hidden rounded-[4px] border border-slate-200/80 bg-white shadow-sm transition-[border-color,box-shadow] hover:border-brand-cyan/60 hover:shadow-[0_0_0_1px_rgba(34,211,238,0.35)]">
-      <div className="relative aspect-[4/5] overflow-hidden bg-slate-100">
-        <TeamPortraitMedia
-          name={name}
-          title={title}
-          photoSrc={photoSrc}
-          noStockPlaceholder={noStockPlaceholder}
-        />
-        {photoSrc ? (
-          <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 to-transparent"
-            aria-hidden
-          />
-        ) : null}
-      </div>
-      <div className="p-6">
-        <p className="font-heading text-lg font-bold text-brand-blue">{name}</p>
-        <p className="mt-1 font-sans text-sm font-medium text-brand-slate/70">
-          {title}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export default function GalleryPage() {
   return (
     <PageShell title="Gallery">
@@ -99,13 +62,7 @@ export default function GalleryPage() {
         <SectionHeader kicker="Leadership" title="Board of Directors" />
         <Reveal className="mt-10 grid gap-8 lg:grid-cols-3">
           {boardMembers.map((p) => (
-            <ProfileCard
-              key={p.name}
-              name={p.name}
-              title={p.title}
-              photoSrc={p.photoSrc}
-              noStockPlaceholder={p.noStockPlaceholder}
-            />
+            <LeadershipProfileCard key={p.name} member={p} />
           ))}
         </Reveal>
 
@@ -116,13 +73,7 @@ export default function GalleryPage() {
           />
           <Reveal className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {galleryOperationsTeam.map((p) => (
-              <ProfileCard
-              key={p.name}
-              name={p.name}
-              title={p.title}
-              photoSrc={p.photoSrc}
-              noStockPlaceholder={p.noStockPlaceholder}
-            />
+              <LeadershipProfileCard key={p.name} member={p} />
             ))}
           </Reveal>
         </div>

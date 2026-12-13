@@ -37,11 +37,7 @@ export function CountUp({
   const [text, setText] = useState(format(0));
 
   useEffect(() => {
-    if (!inView) return;
-    if (reduceMotion) {
-      setText(format(value));
-      return;
-    }
+    if (!inView || reduceMotion) return;
     const controls = animate(0, value, {
       duration: durationSeconds ?? (decimals > 0 ? 1.45 : 1.25),
       ease: easeOutExpo,
@@ -54,7 +50,7 @@ export function CountUp({
   return (
     <span ref={ref} className={className}>
       {prefix}
-      <span className="tabular-nums">{text}</span>
+      <span className="tabular-nums">{reduceMotion ? format(value) : text}</span>
       {suffix}
     </span>
   );

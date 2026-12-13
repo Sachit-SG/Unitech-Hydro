@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { compressImageFile } from "@/lib/compress-image";
 import type { PopupRow } from "@/lib/repos";
 
@@ -16,24 +16,19 @@ export function PopupTabContent({
   const [uploading, setUploading] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
-  const loadImages = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/admin/popup", { cache: "no-store" });
-      const data = (await res.json()) as { images?: PopupRow[]; error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Failed to load popup images");
-      setImages(data.images ?? []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load popup images");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void loadImages();
-  }, [loadImages]);
+    const controller = new AbortController();
+    fetch("/api/admin/popup", { cache: "no-store", signal: controller.signal })
+      .then(async (res) => {
+        const data = (await res.json()) as { images?: PopupRow[]; error?: string };
+        if (!res.ok) throw new Error(data.error ?? "Failed to load popup images");
+        return data.images ?? [];
+      })
+      .then((items) => { if (!controller.signal.aborted) setImages(items); })
+      .catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Failed to load popup images"); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, []);
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -143,7 +138,7 @@ export function PopupTabContent({
                 <button
                   type="button"
                   onClick={() => void removeImage(img.id)}
-                  className="absolute right-1.5 top-1.5 rounded-[4px] bg-white/95 px-2 py-1 text-xs font-medium text-status-fault opacity-0 shadow-sm group-hover:opacity-100"
+                  className="absolute right-1.5 top-1.5 rounded-[4px] bg-white/95 px-2 py-1 text-xs font-medium text-status-fault opacity-100 shadow-sm"
                 >
                   Remove
                 </button>

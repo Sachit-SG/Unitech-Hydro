@@ -206,7 +206,11 @@ export async function createGalleryImage(input: GalleryInput): Promise<GalleryRo
 
 export async function deleteGalleryImage(id: string): Promise<void> {
   const sql = getSql();
-  await sql`delete from gallery_images where id = ${id}`;
+  await sql`with hidden as (
+    insert into gallery_hidden_images (project_id, src)
+    select project_id, src from gallery_images where id = ${id} and src like '/%'
+    on conflict (project_id, src) do nothing returning src
+  ) delete from gallery_images where id = ${id}`;
 }
 
 export type GalleryUpdateInput = {
@@ -258,4 +262,10 @@ export async function createPopupImage(src: string): Promise<PopupRow> {
 export async function deletePopupImage(id: string): Promise<void> {
   const sql = getSql();
   await sql`delete from popup_images where id = ${id}`;
+}
+
+
+export async function listHiddenGalleryImages(projectId: string): Promise<string[]> {
+  const rows = await getSql()`select src from gallery_hidden_images where project_id = ${projectId}`;
+  return rows.map((row) => row.src as string);
 }

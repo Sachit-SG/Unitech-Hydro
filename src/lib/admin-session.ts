@@ -9,7 +9,7 @@ const MIN_SIGNING_SECRET_LENGTH = 32;
 
 function getSessionSecret(): Uint8Array {
   const secret = process.env.SESSION_SIGNING_SECRET?.trim();
-  if (!secret || secret.length < MIN_SIGNING_SECRET_LENGTH) {
+  if (!secret || secret.length < MIN_SIGNING_SECRET_LENGTH || secret === process.env.ADMIN_SECRET?.trim()) {
     throw new Error(
       `SESSION_SIGNING_SECRET must be set and at least ${MIN_SIGNING_SECRET_LENGTH} characters. Do not reuse ADMIN_SECRET.`,
     );
@@ -31,7 +31,7 @@ export async function verifyAdminSessionToken(token: string | undefined): Promis
     const { payload } = await jwtVerify(token, getSessionSecret(), {
       algorithms: ["HS256"],
     });
-    return payload.role === "admin";
+    return payload.role === "admin" && typeof payload.exp === "number";
   } catch {
     return false;
   }

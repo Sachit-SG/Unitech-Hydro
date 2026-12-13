@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type {
@@ -19,7 +19,7 @@ type GalleryProjectViewProps = {
   images: GalleryDetailImage[];
 };
 
-export function GalleryProjectView({ projectId, title, images }: GalleryProjectViewProps) {
+function GalleryProjectContent({ projectId, title, images }: GalleryProjectViewProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
@@ -28,10 +28,6 @@ export function GalleryProjectView({ projectId, title, images }: GalleryProjectV
     [images],
   );
 
-  useEffect(() => {
-    setLightboxOpen(false);
-    setLightboxIndex(0);
-  }, [projectId]);
 
   const openAt = useCallback((index: number) => {
     setLightboxIndex(index);
@@ -143,4 +139,8 @@ export function GalleryProjectView({ projectId, title, images }: GalleryProjectV
       />
     </div>
   );
+}
+
+export function GalleryProjectView(props: GalleryProjectViewProps) {
+  return <GalleryProjectContent key={props.projectId} {...props} />;
 }

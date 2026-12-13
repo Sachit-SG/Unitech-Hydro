@@ -1,3 +1,5 @@
+> Historical backend proposal. Current code uses Neon, JWT admin sessions and database-stored CMS images. See SECURITY-RELEASE.md for current safeguards and release blockers.
+
 # Hydro backend — making the admin real (Neon + R2)
 
 ## Why

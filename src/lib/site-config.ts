@@ -3,7 +3,7 @@ export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
   (process.env.NODE_ENV === "development"
     ? "http://localhost:3000"
-    : "https://unitechhydropower.com");
+    : "https://unitechhydropower.com.np");
 
 export const SITE_NAME = "Unitech Hydropower Company Limited";
 

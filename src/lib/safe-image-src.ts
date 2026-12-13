@@ -10,6 +10,7 @@ const DATA_URL_PREFIXES = [
 
 /** Restrict uploaded/stored images to site paths or compressed data URLs. */
 export function assertSafeImageSrc(src: string, opts?: { optional?: boolean }): string | null {
+  if (typeof src !== "string") throw new ValidationError("Image must be text.");
   const trimmed = src.trim();
   if (!trimmed) {
     if (opts?.optional) return null;
@@ -17,7 +18,7 @@ export function assertSafeImageSrc(src: string, opts?: { optional?: boolean }): 
   }
 
   if (trimmed.startsWith("/")) {
-    if (trimmed.includes("..") || trimmed.includes("\\")) {
+    if (trimmed.startsWith("//") || trimmed.includes("..") || trimmed.includes("\\")) {
       throw new ValidationError("Invalid image path.");
     }
     if (!/^\/[a-zA-Z0-9/_.-]+$/.test(trimmed)) {

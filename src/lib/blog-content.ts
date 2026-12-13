@@ -73,7 +73,8 @@ export const BLOG_POSTS: BlogSeed[] = [
     cover_url: "/gallery/grid-1.jpeg",
     external_url:
       "https://mcl.com.np/news-notices/%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A5%87%E0%A4%B8-%E0%A4%B5%E0%A4%BF%E0%A4%9C%E0%A5%8D%E0%A4%9E%E0%A4%AA%E0%A5%8D%E0%A4%A4%E0%A5%80-2026",
-    published_at: "2026-01-05T00:00:00.000Z",
+    /** Verified against the source press release page on mcl.com.np. */
+    published_at: "2026-05-25T00:00:00.000Z",
   },
 ];
 

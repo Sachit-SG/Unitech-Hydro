@@ -18,15 +18,7 @@ function useCountUp(
   );
 
   useEffect(() => {
-    if (!enabled) return;
-    if (reduceMotion) {
-      setText(
-        decimals > 0
-          ? target.toFixed(decimals)
-          : Math.round(target).toString(),
-      );
-      return;
-    }
+    if (!enabled || reduceMotion) return;
     const controls = animate(0, target, {
       duration: decimals > 0 ? 1.45 : 1.25,
       delay,
@@ -41,7 +33,7 @@ function useCountUp(
     return () => controls.stop();
   }, [enabled, target, decimals, delay, reduceMotion]);
 
-  return text;
+  return reduceMotion ? (decimals > 0 ? target.toFixed(decimals) : Math.round(target).toString()) : text;
 }
 
 type TechnicalStatusBarProps = {

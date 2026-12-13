@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
   async headers() {
     const csp = buildCsp();
     return [
+      { source: "/admin/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+      { source: "/api/admin/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+      { source: "/api/shareholders/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
       {
         source: "/(.*)",
         headers: [
