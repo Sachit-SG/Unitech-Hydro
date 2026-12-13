@@ -25,6 +25,14 @@ test('runtime role supports company workflows but cannot read or change imported
   assert.equal((await repo.searchShareholders('Synthetic Runtime',0)).results[0].contact,null);
   await db.query("set role hydro_app; insert into posts(slug,title) values ('synthetic-role-post','Synthetic'); update posts set title='Updated' where slug='synthetic-role-post'; delete from posts where slug='synthetic-role-post'");
   await db.query("set role hydro_app; insert into gallery_hidden_images(project_id,src) values ('synthetic','/synthetic.png'); insert into rate_limit_buckets(bucket_key,hits) values ('synthetic-role',1) on conflict(bucket_key) do update set hits=2");
+  await db.query("insert into rate_limit_buckets(bucket_key,hits,reset_at) values ('search:198.51.100.7',1,now()-interval '2 days'),('search:198.51.100.8',1,now()-interval '1 hour')");
+  const limiter=sourceLoader({'@/lib/db':{getSql:()=>appSql,isDbConfigured:()=>true}})('@/lib/rate-limit');
+  assert.equal((await limiter.checkRateLimit('search:198.51.100.9',5,60)).allowed,true);
+  assert.deepEqual((await db.query("select bucket_key from rate_limit_buckets where bucket_key like 'search:%' order by 1")).rows.map(r=>r.bucket_key),['search:198.51.100.8','search:198.51.100.9']);
+  await db.query('revoke delete on rate_limit_buckets from hydro_app');
+  await db.query("insert into rate_limit_buckets(bucket_key,hits,reset_at) values ('search:198.51.100.10',1,now()-interval '2 days')");
+  assert.equal((await limiter.checkRateLimit('search:198.51.100.11',5,60)).allowed,true,'limiter must keep working if the purge grant is missing');
+  await db.query('grant delete on rate_limit_buckets to hydro_app');
   const protectedBefore=(await db.query('select id,private_details from shareholder_register_entries order by id')).rows;
   await assert.rejects(db.query('set role hydro_app; select private_details from shareholder_register_entries'),/permission denied/i);
   await assert.rejects(db.query("set role hydro_app; update shareholder_register_entries set private_details='Unauthorized'"),/permission denied/i);
