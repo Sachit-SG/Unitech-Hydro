@@ -1,9 +1,9 @@
-import { rejectCrossOriginWrite } from "@/lib/admin-auth";
+import { rejectAdminOnWorkersDev, rejectCrossOriginWrite } from "@/lib/admin-auth";
 import { NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, adminSessionCookieOptions } from "@/lib/admin-session";
 
 export async function POST(request: Request) {
-  const forbidden = rejectCrossOriginWrite(request);
+  const forbidden = rejectAdminOnWorkersDev(request) ?? rejectCrossOriginWrite(request);
   if (forbidden) return forbidden;
   const res = NextResponse.json({ ok: true });
   const cleared = { ...adminSessionCookieOptions(), maxAge: 0 };

@@ -22,6 +22,20 @@ export type RateLimitResult = {
   retryAfterSeconds?: number;
 };
 
+/**
+ * Bucket keys contain client IP addresses. The privacy notice promises they are
+ * deleted within 2 days, so expired rows are removed a day after their window
+ * ends. Best effort: needs DELETE on rate_limit_buckets (db/app-role-grants.sql),
+ * and a failure here must never block the limiter itself.
+ */
+async function purgeExpiredBuckets(sql: ReturnType<typeof getSql>): Promise<void> {
+  try {
+    await sql`delete from rate_limit_buckets where reset_at < now() - interval '1 day'`;
+  } catch {
+    console.error("[rate-limit] expired bucket purge failed");
+  }
+}
+
 async function checkRateLimitDb(
   bucketKey: string,
   limit: number,
@@ -31,6 +45,7 @@ async function checkRateLimitDb(
 
   try {
     const sql = getSql();
+    await purgeExpiredBuckets(sql);
     const rows = (await sql`
       insert into rate_limit_buckets as b (bucket_key, hits, reset_at)
       values (

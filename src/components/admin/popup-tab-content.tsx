@@ -75,8 +75,12 @@ export function PopupTabContent({
     }
   };
 
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
   const removeImage = async (id: string) => {
     setError(null);
+    setBusyId(id);
     try {
       const res = await fetch(`/api/admin/popup/${id}`, { method: "DELETE" });
       if (!res.ok) {
@@ -84,11 +88,92 @@ export function PopupTabContent({
         throw new Error(data.error ?? "Delete failed");
       }
       setImages((prev) => prev.filter((i) => i.id !== id));
+      setConfirmDelete(null);
       onSave?.("Popup");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delete failed");
+    } finally {
+      setBusyId(null);
     }
   };
+
+  const setActive = async (id: string, active: boolean) => {
+    setError(null);
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/admin/popup/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ active }),
+      });
+      const data = (await res.json()) as { image?: PopupRow; error?: string };
+      if (!res.ok || !data.image) throw new Error(data.error ?? "Update failed");
+      setImages((prev) => prev.map((i) => (i.id === id ? data.image! : i)));
+      onSave?.("Popup");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Update failed");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const shown = images.filter((i) => i.active);
+  const archived = images.filter((i) => !i.active);
+  const actionClass =
+    "min-h-11 flex-1 rounded-[4px] border px-3 text-sm font-semibold disabled:opacity-50";
+
+  const renderCard = (img: PopupRow) => (
+    <li key={img.id} className="overflow-hidden rounded-[4px] border border-cloud bg-white">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={img.src} alt="" className={`h-36 w-full object-cover ${img.active ? "" : "opacity-50 grayscale"}`} />
+      <div className="space-y-2 p-3">
+        <p className={`text-xs font-semibold ${img.active ? "text-brand-teal" : "text-steel"}`}>
+          {img.active ? "Showing on the website" : "Archived (hidden)"}
+        </p>
+        {confirmDelete === img.id ?
+          <div role="group" aria-label="Confirm permanent delete" className="space-y-2">
+            <p className="text-sm text-ink">Delete this image permanently? This cannot be undone.</p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={busyId === img.id}
+                onClick={() => void removeImage(img.id)}
+                className={`${actionClass} border-status-fault bg-status-fault text-white`}
+              >
+                {busyId === img.id ? "Deleting…" : "Delete"}
+              </button>
+              <button
+                type="button"
+                disabled={busyId === img.id}
+                onClick={() => setConfirmDelete(null)}
+                className={`${actionClass} border-cloud text-brand-blue`}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        : <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={busyId === img.id}
+              onClick={() => void setActive(img.id, !img.active)}
+              className={`${actionClass} border-cloud text-brand-blue hover:bg-glacier-mist`}
+            >
+              {img.active ? "Archive" : "Show again"}
+            </button>
+            <button
+              type="button"
+              disabled={busyId === img.id}
+              onClick={() => setConfirmDelete(img.id)}
+              className={`${actionClass} border-status-fault/40 text-status-fault hover:bg-status-fault/10`}
+            >
+              Delete
+            </button>
+          </div>
+        }
+      </div>
+    </li>
+  );
 
   return (
     <div className="overflow-hidden rounded-[4px] border border-cloud bg-white">
@@ -109,7 +194,7 @@ export function PopupTabContent({
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="rounded-[4px] bg-brand-cyan px-3 py-2 text-sm font-semibold text-brand-blue hover:bg-brand-cyan/90 disabled:opacity-50"
+            className="min-h-11 rounded-[4px] bg-brand-cyan px-4 text-sm font-semibold text-brand-blue hover:bg-brand-cyan/90 disabled:opacity-50"
           >
             {uploading ? "Uploading…" : "Add images"}
           </button>
@@ -127,23 +212,23 @@ export function PopupTabContent({
           <p className="py-8 text-sm text-steel">Loading…</p>
         : images.length === 0 ?
           <p className="py-10 text-center text-sm text-steel">No popup images yet.</p>
-        : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {images.map((img) => (
-              <div
-                key={img.id}
-                className="group relative overflow-hidden rounded-[4px] border border-cloud bg-glacier"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.src} alt="" className="h-28 w-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => void removeImage(img.id)}
-                  className="absolute right-1.5 top-1.5 rounded-[4px] bg-white/95 px-2 py-1 text-xs font-medium text-status-fault opacity-100 shadow-sm"
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
+        : <div className="space-y-8">
+            <section aria-labelledby="popup-shown">
+              <h3 id="popup-shown" className="mb-3 text-sm font-semibold text-ink">
+                Showing ({shown.length})
+              </h3>
+              {shown.length === 0 ?
+                <p className="text-sm text-steel">No image is showing. Visitors see no popup.</p>
+              : <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{shown.map(renderCard)}</ul>}
+            </section>
+            {archived.length > 0 ?
+              <section aria-labelledby="popup-archived">
+                <h3 id="popup-archived" className="mb-3 text-sm font-semibold text-ink">
+                  Archived ({archived.length})
+                </h3>
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{archived.map(renderCard)}</ul>
+              </section>
+            : null}
           </div>
         }
       </div>

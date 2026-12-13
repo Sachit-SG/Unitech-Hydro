@@ -264,6 +264,15 @@ export async function deletePopupImage(id: string): Promise<void> {
   await sql`delete from popup_images where id = ${id}`;
 }
 
+/** Archive (active=false) hides an image from visitors without deleting it. */
+export async function setPopupImageActive(id: string, active: boolean): Promise<PopupRow | null> {
+  const sql = getSql();
+  const rows = (await sql`
+    update popup_images set active = ${active} where id = ${id} returning *
+  `) as PopupRow[];
+  return rows[0] ?? null;
+}
+
 
 export async function listHiddenGalleryImages(projectId: string): Promise<string[]> {
   const rows = await getSql()`select src from gallery_hidden_images where project_id = ${projectId}`;

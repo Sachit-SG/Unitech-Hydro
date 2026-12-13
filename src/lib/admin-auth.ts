@@ -2,9 +2,17 @@ import "server-only";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/admin-session";
+import { getRequestHost, isWorkersDevHost } from "@/lib/canonical-host";
+
+/** Admin handlers refuse workers.dev hosts, independent of middleware matching. */
+export function rejectAdminOnWorkersDev(request: Request): NextResponse | null {
+  return isWorkersDevHost(getRequestHost(request)) ? NextResponse.json({ error: "Not found" }, { status: 404 }) : null;
+}
 
 /** Session validation at the data boundary, independent of middleware matching. */
 export async function rejectIfNotAdmin(request: Request): Promise<NextResponse | null> {
+  const blockedHost = rejectAdminOnWorkersDev(request);
+  if (blockedHost) return blockedHost;
   const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
   if (!(await verifyAdminSessionToken(token))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } });

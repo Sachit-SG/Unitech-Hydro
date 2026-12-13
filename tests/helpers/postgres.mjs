@@ -50,7 +50,7 @@ export async function startPostgres() {
   }
   async function sql(strings,...params){return(await query(strings.reduce((out,s,i)=>out+(i?`$${i}`:'')+s,''),params)).rows;}
   const stop=()=>spawnSync(binary('pg_ctl'),['-D',dir,'-m','fast','-w','stop'],{encoding:'utf8'});
-  const migrate=async()=>{await query(readFileSync('db/schema.sql','utf8'));await query(readFileSync('db/shareholders.sql','utf8'));await query(readFileSync('db/gallery-visibility.sql','utf8'));await query(readFileSync('db/shareholder-register.sql','utf8'));};
+  const migrate=async()=>{await query(readFileSync('db/schema.sql','utf8'));await query(readFileSync('db/shareholders.sql','utf8'));await query(readFileSync('db/gallery-visibility.sql','utf8'));await query(readFileSync('db/shareholder-register.sql','utf8'));await query(readFileSync('db/admin-controls.sql','utf8'));};
   async function lockRegisterRow(id) {
     if (!/^[a-f0-9-]{36}$/.test(id)) throw Error('Invalid synthetic register ID');
     const child=spawn(binary('psql'),args,{stdio:['pipe','pipe','pipe']});

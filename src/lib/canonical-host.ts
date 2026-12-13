@@ -17,3 +17,12 @@ export function getRequestHost(request: Request): string | null {
 export function isAlternateHost(host: string | null): boolean {
   return host != null && ALTERNATE_HOSTS.has(host);
 }
+
+/**
+ * workers.dev addresses (the Worker's default and per-version preview URLs) sit
+ * outside anything configured for the custom domain, such as Cloudflare Access.
+ * The admin area must never be reachable through them.
+ */
+export function isWorkersDevHost(host: string | null): boolean {
+  return host != null && (host === "workers.dev" || host.endsWith(".workers.dev"));
+}

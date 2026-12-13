@@ -1,4 +1,4 @@
-import { rejectCrossOriginWrite } from "@/lib/admin-auth";
+import { rejectAdminOnWorkersDev, rejectCrossOriginWrite } from "@/lib/admin-auth";
 import { readJsonObject, textInput } from "@/lib/request-validation";
 import { NextResponse } from "next/server";
 import { passwordsMatch } from "@/lib/admin-password";
@@ -11,7 +11,7 @@ import { apiErrorResponse } from "@/lib/api-error";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
-  const forbidden = rejectCrossOriginWrite(request);
+  const forbidden = rejectAdminOnWorkersDev(request) ?? rejectCrossOriginWrite(request);
   if (forbidden) return forbidden;
   try {
     const limit = await enforceRateLimit(request, "admin-login", 5, 15 * 60);

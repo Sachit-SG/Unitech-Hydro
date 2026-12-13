@@ -79,6 +79,12 @@ test('authorization permits valid sessions and rejects cross-origin mutations', 
   assert.equal(guard.rejectCrossOriginWrite(proxied),null);
   const crossSite = new Request('http://localhost:3127/api/admin/posts',{method:'POST',headers:{host:'127.0.0.1:3127',origin:'http://attacker.invalid'}});
   assert.equal(guard.rejectCrossOriginWrite(crossSite).status,403);
+  for (const host of ['unitechhydropower.sachitghimire2.workers.dev','a25b5776-unitechhydropower.sachitghimire2.workers.dev']) {
+    const viaWorkersDev = new Request(`https://${host}/api/admin/posts`,{headers:{host}});
+    assert.equal((await guard.rejectIfNotAdmin(viaWorkersDev)).status,404,`admin must be unreachable on ${host} even with a valid session`);
+    assert.equal(guard.rejectAdminOnWorkersDev(new Request(`https://${host}/api/admin/login`,{method:'POST',headers:{host}})).status,404);
+  }
+  assert.equal(await guard.rejectIfNotAdmin(new Request('https://unitechhydropower.com.np/api/admin/posts',{headers:{host:'unitechhydropower.com.np'}})),null);
 });
 
 test('production rate limiter fails closed when shared storage is missing or fails', async () => {

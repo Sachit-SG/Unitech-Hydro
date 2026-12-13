@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { verifyAdminSessionToken, ADMIN_SESSION_COOKIE } from "@/lib/admin-session";
-import { CANONICAL_HOST, getRequestHost, isAlternateHost } from "@/lib/canonical-host";
+import { CANONICAL_HOST, getRequestHost, isAlternateHost, isWorkersDevHost } from "@/lib/canonical-host";
 import { safeAdminRedirectPath } from "@/lib/safe-admin-path";
 
 function isAdminPath(pathname: string): boolean {
@@ -32,6 +32,10 @@ export async function middleware(request: NextRequest) {
   if (hostRedirect) return hostRedirect;
 
   const { pathname } = request.nextUrl;
+
+  if (isAdminPath(pathname) && isWorkersDevHost(getRequestHost(request))) {
+    return new NextResponse("Not found", { status: 404 });
+  }
 
   if (!isAdminPath(pathname) || isPublicAdminPath(pathname)) {
     return NextResponse.next();
