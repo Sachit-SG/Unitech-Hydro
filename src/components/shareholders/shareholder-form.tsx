@@ -4,14 +4,14 @@ import { useRef, useState, type FormEvent } from "react";
 
 type SearchResult = { name: string; address: string | null; contact: string | null };
 const fields = [
-  ["name", "Full name", "text", "name", 120],
-  ["address", "Address", "text", "street-address", 300],
-  ["contact", "Contact number", "tel", "tel", 30],
-  ["citizenshipNumber", "Citizenship number", "text", "off", 64],
-  ["nidNumber", "National ID (NID) number", "text", "off", 64],
-  ["dmatNumber", "DMAT / BOID (16 digits)", "text", "off", 16],
-  ["dob", "Date of birth (AD)", "date", "bday", 10],
-  ["shares", "Number of shares (optional)", "number", "off", 10],
+  ["name", "Full name", "text", "name", 120, "As written on your citizenship certificate"],
+  ["address", "Address", "text", "street-address", 300, ""],
+  ["contact", "Contact number", "tel", "tel", 30, "Mobile number staff can call you on"],
+  ["citizenshipNumber", "Citizenship number", "text", "off", 64, "As printed on the certificate, including any dashes"],
+  ["nidNumber", "National ID (NID) number", "text", "off", 64, ""],
+  ["dmatNumber", "DMAT / BOID (16 digits)", "text", "off", 16, "The 16-digit number from your broker or Meroshare"],
+  ["dob", "Date of birth (AD)", "date", "bday", 10, "Your certificate shows the date in BS. Enter it in AD."],
+  ["shares", "Number of shares (optional)", "number", "off", 10, ""],
 ] as const;
 const inputClass = "mt-2 block w-full rounded-[4px] border border-cloud bg-white px-3 py-3 text-base text-brand-slate outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 disabled:opacity-60";
 const buttonClass = "rounded-[4px] bg-brand-blue px-5 py-3 text-sm font-semibold text-white hover:bg-brand-blue-deep disabled:cursor-wait disabled:opacity-60";
@@ -84,14 +84,14 @@ export function ShareholderForm({ enabled, directoryEnabled }: { enabled: boolea
     {enabled ? <section aria-labelledby="submission-title" className="max-w-3xl">
       <p className="mb-4 text-sm text-steel">Found your name with missing details? Complete the form below for company review. A name match alone does not verify identity.</p>
       <h2 id="submission-title" className="font-heading text-2xl font-bold text-brand-blue">Submit your shareholder details</h2>
-      <p className="mt-3 text-steel">Fields marked as optional may be left blank. This submits information for company review; it does not establish ownership or change the official share register.</p>
-      <div className="mt-5 border-l-4 border-brand-blue bg-mist p-4 text-sm leading-relaxed text-brand-slate">Citizenship, NID, DMAT, date of birth and share details are for authorized staff. The contact details submitted here become public only with your separate consent and staff approval. Names from the company register may already be listed. Public information can be copied by other visitors.</div>
+      <p className="mt-3 text-steel">Company staff check what you send against the share register. Sending this form doesn&rsquo;t change the register.</p>
+      <p className="mt-5 border-l-4 border-brand-blue bg-mist p-4 text-sm leading-relaxed text-brand-slate">Your citizenship, NID, DMAT number and date of birth are only seen by authorised staff. Your address and phone number become public only if you tick the second box below.</p>
       <form onSubmit={(event) => void submit(event)} className="mt-7 space-y-6" aria-busy={busy}>
-        <fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2"><legend className="sr-only">Shareholder information</legend>{fields.map(([key, label, type, complete, max]) => <label key={key} htmlFor={`shareholder-${key}`} className="text-sm font-medium text-brand-slate">{label}<input id={`shareholder-${key}`} name={key} type={type} autoComplete={complete} className={inputClass} required={key !== "shares"} maxLength={max} min={type === "number" ? 1 : type === "date" ? "1900-01-01" : undefined} max={type === "number" ? 2147483647 : type === "date" ? new Date().toISOString().slice(0, 10) : undefined} step={type === "number" ? 1 : undefined} pattern={key === "dmatNumber" ? "[0-9]{16}" : undefined} inputMode={key === "dmatNumber" || key === "nidNumber" ? "numeric" : undefined} /></label>)}</fieldset>
-        <label className="flex items-start gap-3 text-sm leading-relaxed text-brand-slate"><input type="checkbox" name="processingConsent" required disabled={busy} className="mt-1 h-4 w-4 shrink-0" />I confirm I am submitting my own information and consent to the company processing these details to review and maintain shareholder records, as described in the <Link href="/privacy" className="font-semibold text-brand-blue underline">privacy notice</Link>.</label>
-        <label className="flex items-start gap-3 text-sm leading-relaxed text-brand-slate"><input type="checkbox" name="publicConsent" disabled={busy} className="mt-1 h-4 w-4 shrink-0" />I also consent to publication of my completed profile (name, address and contact number) after company approval. This is optional; I can contact the company to request removal of these submitted details.</label>
+        <fieldset disabled={busy} className="grid gap-5 sm:grid-cols-2"><legend className="sr-only">Shareholder information</legend>{fields.map(([key, label, type, complete, max, hint]) => <label key={key} htmlFor={`shareholder-${key}`} className="flex flex-col text-sm font-medium text-brand-slate">{label}{hint && <span id={`shareholder-${key}-hint`} className="mt-1 block text-xs font-normal text-steel">{hint}</span>}<span aria-hidden="true" className="mt-auto" /><input id={`shareholder-${key}`} aria-describedby={hint ? `shareholder-${key}-hint` : undefined} name={key} type={type} autoComplete={complete} className={inputClass} required={key !== "shares"} maxLength={max} min={type === "number" ? 1 : type === "date" ? "1900-01-01" : undefined} max={type === "number" ? 2147483647 : type === "date" ? new Date().toISOString().slice(0, 10) : undefined} step={type === "number" ? 1 : undefined} pattern={key === "dmatNumber" ? "[0-9]{16}" : undefined} inputMode={key === "dmatNumber" || key === "nidNumber" ? "numeric" : undefined} /></label>)}</fieldset>
+        <label className="flex items-start gap-3 text-sm leading-relaxed text-brand-slate"><input type="checkbox" name="processingConsent" required disabled={busy} className="mt-1 h-4 w-4 shrink-0" /><span>I confirm I am submitting my own information and consent to the company processing these details to review and maintain shareholder records, as described in the <Link href="/privacy" className="font-semibold text-brand-blue underline">privacy notice</Link>.</span></label>
+        <label className="flex items-start gap-3 text-sm leading-relaxed text-brand-slate"><input type="checkbox" name="publicConsent" disabled={busy} className="mt-1 h-4 w-4 shrink-0" /><span>Show my address and phone number in the public search after approval. <span className="text-steel">(Optional. You can ask the company to remove them later.)</span></span></label>
         {error && <p role="alert" className="text-status-fault">{error}</p>}
-        {reference && <div role="status" className="rounded-[4px] border border-cloud bg-mist p-4 text-brand-blue"><p className="font-semibold">Details received for review.</p><p className="mt-2 break-all text-sm">Your reference: {reference}</p><p className="mt-2 text-sm">Keep this reference for enquiries with the company.</p></div>}
+        {reference && <div role="status" className="rounded-[4px] border border-cloud bg-mist p-4 text-brand-blue"><p className="font-semibold">Details received.</p><p className="mt-2 break-all text-sm">Your reference: {reference}</p><p className="mt-2 text-sm">Staff will check your details against the share register. If anything doesn&rsquo;t match, they&rsquo;ll contact you on the number you gave. Save this reference for any enquiry.</p></div>}
         <button className={buttonClass} disabled={busy}>{busy ? "Submitting…" : "Submit for review"}</button>
         <p className="text-sm text-steel">For corrections or removal requests, <Link href="/contact" className="text-brand-blue underline">contact the company</Link>. Do not send identity numbers through the general contact form.</p>
       </form>
