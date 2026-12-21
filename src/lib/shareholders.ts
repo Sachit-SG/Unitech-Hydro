@@ -177,7 +177,7 @@ export async function getShareholderSubmission(id: string) {
       (o.identity_fingerprint = me.identity_fingerprint) as same_dmat, (right(o.contact, 10) = right(me.contact, 10)) as same_phone
     from shareholder_submissions me join shareholder_submissions o
       on o.id <> me.id and (o.identity_fingerprint = me.identity_fingerprint or right(o.contact, 10) = right(me.contact, 10))
-    where me.id = ${id} order by o.created_at limit 20`;
+    where me.id = ${id} order by (o.status = 'approved') desc, o.created_at limit 20`;
   // Coerce explicitly: a driver that returns booleans as text would make "false" truthy.
   const yes = (v: unknown) => v === true || v === "t" || v === "true";
   const pick = (flag: string): OtherRecord[] => others.filter((o) => yes(o[flag])).map((o) => ({ name: o.name as string, status: o.status as string, archived: yes(o.archived) }));

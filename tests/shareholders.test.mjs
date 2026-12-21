@@ -107,9 +107,11 @@ test('directory-only page exposes search and keeps identity inputs absent',()=>{
 
 test('CSV cells neutralise spreadsheet formulas and quote safely',()=>{
   const {csvCell,toCsv}=sourceLoader()('@/lib/shareholder-csv');
-  for(const bad of ['=HYPERLINK("x")','+1','-2','@SUM(A1)','\tx','\rx'])assert.equal(csvCell(bad)[1],"'",bad);
+  for(const bad of ['=HYPERLINK("x")','+1+cmd','-2*3','@SUM(A1)','\tx','\rx'])assert.equal(csvCell(bad)[1],"'",bad);
   assert.equal(csvCell('Ram "Shyam"'),'"Ram ""Shyam"""');
   assert.equal(csvCell(null),'""');
+  assert.equal(csvCell('+9779812345678'),'"+9779812345678"','phone numbers stay readable');
+  assert.equal(csvCell('-1+2'),'"\'-1+2"');
   const csv=toCsv(['Name'],[['a,b'],['line\nbreak']]);
   assert(csv.startsWith('﻿"Name"\r\n'));assert(csv.includes('"a,b"'));assert(csv.includes('"line\nbreak"'));
 });
