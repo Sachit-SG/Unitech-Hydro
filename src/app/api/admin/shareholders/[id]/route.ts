@@ -3,7 +3,7 @@ import { rejectIfNotAdmin } from "@/lib/admin-auth";
 import { apiErrorResponse } from "@/lib/api-error";
 import { readJsonObject, uuidInput } from "@/lib/request-validation";
 import {
-  deleteArchivedShareholderSubmission,
+  deleteRemovableShareholderSubmission,
   getShareholderSubmission,
   requireShareholderService,
   reviewShareholderSubmission,
@@ -39,7 +39,7 @@ export async function PATCH(request: Request, context: Context) {
     return NextResponse.json({ submission: await reviewShareholderSubmission(id, String(body.from), body.status, body.registerId == null ? null : uuidInput(String(body.registerId))) });
   } catch (err) { return apiErrorResponse(err, "admin-shareholder-review"); }
 }
-/** Permanent delete. The repository refuses records that are not archived first. */
+/** Permanent delete. The repository refuses anything not rejected or archived. */
 export async function DELETE(request: Request, context: Context) {
   try {
     const unauthorized = await rejectIfNotAdmin(request);
@@ -47,7 +47,7 @@ export async function DELETE(request: Request, context: Context) {
     requireShareholderService();
     const limited = await rejectIfAdminWriteRateLimited(request);
     if (limited) return limited;
-    await deleteArchivedShareholderSubmission(uuidInput((await context.params).id));
+    await deleteRemovableShareholderSubmission(uuidInput((await context.params).id));
     return NextResponse.json({ ok: true });
   } catch (err) { return apiErrorResponse(err, "admin-shareholder-delete"); }
 }

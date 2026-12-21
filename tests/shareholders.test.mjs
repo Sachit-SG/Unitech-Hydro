@@ -104,3 +104,25 @@ test('directory-only page exposes search and keeps identity inputs absent',()=>{
   assert(html.includes('shareholder-search'));assert(html.includes('detail submissions will open soon'));
   for(const key of ['citizenshipNumber','nidNumber','dmatNumber','processingConsent'])assert(!html.includes(key),key);
 });
+
+test('CSV cells neutralise spreadsheet formulas and quote safely',()=>{
+  const {csvCell,toCsv}=sourceLoader()('@/lib/shareholder-csv');
+  for(const bad of ['=HYPERLINK("x")','+1','-2','@SUM(A1)','\tx','\rx'])assert.equal(csvCell(bad)[1],"'",bad);
+  assert.equal(csvCell('Ram "Shyam"'),'"Ram ""Shyam"""');
+  assert.equal(csvCell(null),'""');
+  const csv=toCsv(['Name'],[['a,b'],['line\nbreak']]);
+  assert(csv.startsWith('﻿"Name"\r\n'));assert(csv.includes('"a,b"'));assert(csv.includes('"line\nbreak"'));
+});
+
+test('review checks: only an approved DMAT blocks, including an archived approval',()=>{
+  const {reviewChecks,ageOn}=sourceLoader()('@/lib/shareholder-checks');
+  const base={dob:'1990-06-15',today:'2026-12-21',sameDmat:[],samePhone:[]};
+  assert.equal(ageOn('1990-12-22','2026-12-21'),35);assert.equal(ageOn('1990-12-21','2026-12-21'),36);
+  let r=reviewChecks(base);assert.equal(r.blocksApproval,false);assert(r.checks.every(c=>c.level==='ok'));
+  r=reviewChecks({...base,sameDmat:[{name:'A',status:'rejected',archived:false}],samePhone:[{name:'B',status:'pending',archived:false}]});
+  assert.equal(r.blocksApproval,false);assert.deepEqual(r.checks.map(c=>c.level),['warn','warn','ok']);
+  assert.equal(reviewChecks({...base,sameDmat:[{name:'A',status:'approved',archived:false}]}).blocksApproval,true);
+  r=reviewChecks({...base,sameDmat:[{name:'A',status:'approved',archived:true}]});
+  assert.equal(r.blocksApproval,true);assert.match(r.checks[0].detail,/delete the archived record/);
+  r=reviewChecks({...base,dob:'2015-01-01'});assert.equal(r.blocksApproval,false);assert.equal(r.checks[2].level,'fail');
+});

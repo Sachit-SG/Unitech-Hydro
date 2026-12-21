@@ -37,9 +37,18 @@ test('real PostgreSQL: submission, private review, consent-aware search, retries
     assert.equal(decisions.find(x=>x.status==='rejected').reason.status,409);
     const events=(await db.query('select count(*) from shareholder_review_events where submission_id = $1',[concurrent.id])).rows;
     assert.equal(events[0].count,1,'decision and audit event commit together');
-    // Two different pending submissions for one identity are allowed; two approvals are not.
+    // A second live submission for one DMAT is refused at submit time; nothing is stored.
     const duplicate={...privateOnly,id:'00000000-0000-4000-8000-000000000004'};
-    await repo.submitShareholder(duplicate);
+    await assert.rejects(repo.submitShareholder(duplicate),e=>e.status===409&&/already have a submission/.test(e.message));
+    const waiting={...base,id:'00000000-0000-4000-8000-000000000007',dmatNumber:'0000000000000007'};await repo.submitShareholder(waiting);
+    await assert.rejects(repo.submitShareholder({...waiting,id:'00000000-0000-4000-8000-000000000005'}),e=>e.status===409,'pending also blocks');
+    assert.equal(Number((await db.query('select count(*)::int as n from shareholder_submissions where id in ($1::uuid,$2::uuid)',[duplicate.id,'00000000-0000-4000-8000-000000000005'])).rows[0].n),0);
+    // A rejected DMAT may submit again.
+    const again={...base,id:'00000000-0000-4000-8000-000000000006'};
+    assert.equal(await repo.submitShareholder(again),again.id);
+    // Archiving frees submission, but the approved index still refuses a second approval.
+    await repo.setShareholderSubmissionArchived(privateOnly.id,true);
+    assert.equal(await repo.submitShareholder(duplicate),duplicate.id);
     await assert.rejects(repo.reviewShareholderSubmission(duplicate.id,'pending','approved'),e=>e.status===409);
     assert.equal((await repo.getShareholderSubmission(duplicate.id)).status,'pending');
     const galleryRepo=load('@/lib/repos');

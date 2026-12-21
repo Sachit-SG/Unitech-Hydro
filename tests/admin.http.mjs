@@ -10,7 +10,7 @@ async function call(path,method='GET',data,auth=true){
  return{response,body};
 }
 function status(result,expected,label){assert.equal(result.response.status,expected,label);checks++;}
-for(const path of ['/api/admin/posts','/api/admin/gallery','/api/admin/popup','/api/admin/shareholders'])status(await call(path,'GET',undefined,false),401,'anonymous '+path);
+for(const path of ['/api/admin/posts','/api/admin/gallery','/api/admin/popup','/api/admin/shareholders','/api/admin/shareholders/export'])status(await call(path,'GET',undefined,false),401,'anonymous '+path);
 status(await call('/api/admin/login','POST',{password:'incorrect-synthetic-password'},false),401,'incorrect password');
 const login=await call('/api/admin/login','POST',{password:'local-synthetic-admin'},false);status(login,200,'synthetic staff login');
 const setCookie=login.response.headers.get('set-cookie');assert(setCookie.includes('HttpOnly')&&setCookie.includes('Secure')&&setCookie.includes('SameSite=strict'));cookie=setCookie.split(';')[0];
@@ -37,6 +37,7 @@ assert(!(await call('/api/popup')).body.images.includes(imageData));checks++;
 const searchKey='Synthetic Search QA '+crypto.randomUUID().slice(0,8);
 const submission={requestId:crypto.randomUUID(),name:searchKey+' Shareholder',address:'Synthetic QA Address',contact:'9800000000',citizenshipNumber:'SYNTHETIC-CITIZEN',nidNumber:'SYNTHETIC-NID',dmatNumber:'0000000000000456',dob:'1990-01-01',processingConsent:true,publicConsent:true};
 result=await call('/api/shareholders','POST',submission,false);status(result,202,'submit without share count');const id=result.body.reference;
+status(await call('/api/shareholders','POST',{...submission,requestId:crypto.randomUUID()},false),409,'second live submission for the same DMAT');
 assert.equal((await call('/api/shareholders?q='+encodeURIComponent(searchKey))).body.results.length,0);checks++;
 result=await call('/api/admin/shareholders/'+id);status(result,200,'private review details');assert.equal(result.body.submission.details.shares,null);checks++;
 status(await call('/api/admin/shareholders/'+id,'PATCH',{from:'pending',status:'approved'}),200,'approve shareholder');
@@ -58,9 +59,22 @@ status(await call('/api/admin/shareholders/'+completionId,'PATCH',{from:'pending
 status(await call('/api/admin/shareholders/'+completionId,'PATCH',{from:'pending',status:'approved',registerId}),200,'staff explicitly links verified completion');
 result=await call('/api/shareholders?q=Synthetic%20Register');status(result,200,'linked register search');
 assert.deepEqual(result.body.results,[{name:completion.name,address:completion.address,contact:completion.contact}]);checks++;
+result=await call('/api/admin/shareholders?status=approved');status(result,200,'approved sheet with counts');
+assert(result.body.counts.approved>=1&&result.body.submissions.some(r=>r.id===completionId&&Number(r.register_serial)===1));checks++;
+result=await call('/api/admin/shareholders/export');status(result,200,'admin CSV export');
+assert.match(result.response.headers.get('content-type'),/^text\/csv/);assert.equal(result.response.headers.get('cache-control'),'private, no-store');
+assert.match(result.response.headers.get('content-disposition'),/^attachment; filename="approved-shareholders-/);
+assert(result.body.includes('"Synthetic Register Shareholder"')&&!/SYNTHETIC-CITIZEN|SYNTHETIC-NID|0000000000000499|1990-01-01/.test(result.body));checks++;
+assert.equal(result.body.split('\r\n')[0],'"Name","Address","Phone","Register serial","Show in public search","Approved on"');checks++;
+assert.deepEqual([...new Uint8Array(await (await fetch(base+'/api/admin/shareholders/export',{headers:{cookie,origin:base}})).arrayBuffer()).slice(0,3)],[0xEF,0xBB,0xBF],'UTF-8 BOM for Excel');checks++;
 status(await call('/api/admin/shareholders/'+completionId,'PATCH',{from:'approved',status:'rejected'}),200,'reject imported-name completion');
 result=await call('/api/shareholders?q=Synthetic%20Register');status(result,200,'source name remains after completion rejection');
 assert.deepEqual(result.body.results,[{name:completion.name,address:null,contact:null}]);checks++;
+// Rejected records can be removed in one step; pending ones cannot.
+const pendingOne=(await call('/api/shareholders','POST',{...submission,requestId:crypto.randomUUID(),name:'Synthetic Pending Keep',dmatNumber:'0000000000000321'},false)).body.reference;
+status(await call('/api/admin/shareholders/'+pendingOne,'DELETE'),409,'pending record cannot be deleted');
+status(await call('/api/admin/shareholders/'+completionId,'DELETE'),200,'remove rejected record');
+status(await call('/api/admin/shareholders/'+completionId),404,'removed record is gone');
 // Leave one pending record for browser review acceptance, and useful CMS content.
 await call('/api/shareholders','POST',{...submission,requestId:crypto.randomUUID(),name:'Synthetic Browser Shareholder',dmatNumber:'0000000000000789'},false);
 status(await call('/api/admin/logout','POST',{}),200,'logout clears cookie');
