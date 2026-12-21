@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { rejectIfNotAdmin } from "@/lib/admin-auth";
 import { apiErrorResponse } from "@/lib/api-error";
 import { integerInput } from "@/lib/request-validation";
-import { SUBMISSION_VIEWS, listShareholderSubmissions, purgeExpiredRejectedSubmissions, requireShareholderService } from "@/lib/shareholders";
+import { SUBMISSION_VIEWS, countShareholderSubmissions, listShareholderSubmissions, purgeExpiredRejectedSubmissions, requireShareholderService } from "@/lib/shareholders";
 import { ValidationError } from "@/lib/validation-error";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
@@ -16,6 +16,7 @@ export async function GET(request: Request) {
     const page = integerInput(Number(params.get("page") ?? "0"), "Page", 0, 1000);
     // Retention runs whenever the reviewer opens the queue, so it needs no scheduler.
     await purgeExpiredRejectedSubmissions();
-    return NextResponse.json({ submissions: await listShareholderSubmissions(view, page) });
+    const [submissions, counts] = await Promise.all([listShareholderSubmissions(view, page), countShareholderSubmissions()]);
+    return NextResponse.json({ submissions, counts }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) { return apiErrorResponse(err, "admin-shareholders-list"); }
 }

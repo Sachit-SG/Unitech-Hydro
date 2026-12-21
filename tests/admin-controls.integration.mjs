@@ -35,15 +35,15 @@ test('admin archive, delete, retention and register visibility work under the ru
     assert.equal((await repo.listShareholderSubmissions('archived', 0)).length, 1);
     await assert.rejects(repo.reviewShareholderSubmission(linked.id, 'approved', 'rejected'), /Record changed/, 'archived records cannot be reviewed');
 
-    // Restore brings it back; delete refuses non-archived records.
+    // Restore brings it back; delete refuses approved records.
     await repo.setShareholderSubmissionArchived(linked.id, false);
     assert.equal((await search('Synthetic Linked'))[0].contact, linked.contact);
-    await assert.rejects(repo.deleteArchivedShareholderSubmission(linked.id), /Only archived/);
+    await assert.rejects(repo.deleteRemovableShareholderSubmission(linked.id), /Only rejected or archived/);
     assert.equal(Number((await db.query('select count(*)::int as n from shareholder_submissions where id=$1', [linked.id])).rows[0].n), 1);
 
     // Archived delete removes submission + history, unlinks register row, logs without personal data.
     await repo.setShareholderSubmissionArchived(linked.id, true);
-    await repo.deleteArchivedShareholderSubmission(linked.id);
+    await repo.deleteRemovableShareholderSubmission(linked.id);
     assert.equal(Number((await db.query('select count(*)::int as n from shareholder_submissions where id=$1', [linked.id])).rows[0].n), 0);
     assert.equal(Number((await db.query('select count(*)::int as n from shareholder_review_events where submission_id=$1', [linked.id])).rows[0].n), 0);
     assert.equal((await db.query("select linked_submission_id from shareholder_register_entries where source_serial=1")).rows[0].linked_submission_id, null);
